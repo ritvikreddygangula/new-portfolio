@@ -198,7 +198,7 @@ export const projects: Project[] = [
       "All infrastructure provisioned with Terraform",
     ],
     github: "https://github.com/ritvikreddygangula/DeltaLedger-MCP",
-    demo: "https://d30z0su1b3sesp.cloudfront.net/",
+    demo: "https://deltaledger.ritvikreddy.dev/",
     clip: { src: "/videos/deltaledger.mp4", poster: "/videos/deltaledger.jpg" },
     scene: "diff",
     sceneAlt: "Two filings side by side. Two changed passages are found: one becomes a cited finding, the unsupported one is dropped",
