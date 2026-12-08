@@ -324,6 +324,70 @@ function Forecast() {
   );
 }
 
+// Veto: three tool calls reach the line; one runs, one waits for a person, one is blocked.
+function Guard() {
+  const rows = [
+    { call: "lookup_order", out: "ran" },
+    { call: "refund(250)", out: "approval" },
+    { call: "refund(900)", out: "blocked" },
+  ];
+  return (
+    <>
+      <Label x={8} y={10}>agent</Label>
+      <text x={80} y={10} className="sc-t" textAnchor="middle" data-s="gate">veto</text>
+      <Label x={152} y={10} end>tools</Label>
+      <line x1={80} x2={80} y1={15} y2={88} className="sc-today" data-s="gate" />
+      {rows.map(({ call, out }, i) => {
+        const y = 17 + i * 26;
+        const cy = y + 8.5;
+        const blocked = i === 2;
+        return (
+          <g key={call}>
+            <g data-s={`c${i}`}>
+              <rect x={8} y={y} width={60} height={17} rx={5} className="sc-card" />
+              <Label x={14} y={cy + 2}>{call}</Label>
+            </g>
+            <path
+              d={`M68 ${cy}H${blocked ? 79 : 92}`}
+              className="sc-wire sc-wire--strong"
+              pathLength={1}
+              strokeDasharray={1}
+              data-s={`w${i}`}
+            />
+            {blocked && <rect x={78.6} y={cy - 5.5} width={2.8} height={11} rx={1.4} className="sc-down" data-s="stop" />}
+            <g data-s={`o${i}`} opacity={blocked ? 0.6 : 1}>
+              <rect x={92} y={y} width={60} height={17} rx={5} className={`sc-card${blocked ? " sc-card--dash" : ""}`} />
+              <Label x={107} y={cy + 2}>{out}</Label>
+            </g>
+            <g data-s={`i${i}`}>
+              {i === 0 && (
+                <>
+                  <circle cx={100} cy={cy} r={4.2} className="sc-done" />
+                  <path d={`M97.9 ${cy}l1.6 1.6l2.9-3.3`} className="sc-tick sc-tick--on" />
+                </>
+              )}
+              {i === 1 && (
+                <>
+                  <circle cx={100} cy={cy} r={4.2} className="sc-accfill" />
+                  <rect x={98.3} y={cy - 1.9} width={1.2} height={3.8} rx={0.6} className="sc-onacc" />
+                  <rect x={100.5} y={cy - 1.9} width={1.2} height={3.8} rx={0.6} className="sc-onacc" />
+                </>
+              )}
+              {blocked && (
+                <>
+                  <circle cx={100} cy={cy} r={4.2} className="sc-down" />
+                  <path d={`M98.2 ${cy - 1.8}l3.6 3.6m0-3.6l-3.6 3.6`} className="sc-cross" />
+                </>
+              )}
+            </g>
+          </g>
+        );
+      })}
+      <Label x={8} y={99}>rules in YAML, no model decides</Label>
+    </>
+  );
+}
+
 /* --------------------------------------------------------------- timelines */
 
 const pop = { scale: 0, transformOrigin: "50% 50%", ease: "back.out(2.4)", duration: 0.45 };
@@ -409,6 +473,17 @@ const builds: Record<SceneName, Build> = {
       .from(q(s("clip")), { attr: { width: 0 }, duration: 0.9, ease: "power2.out" }, 2.5)
       .from(q(s("end")), pop, 3.3);
   },
+  guard: (tl, q) => {
+    tl.from(q(s("gate")), { opacity: 0, duration: 0.4 }, 0.15);
+    [0, 1, 2].forEach((i) => {
+      const t = 0.5 + i * 1.05;
+      tl.from(q(s(`c${i}`)), { opacity: 0, x: -8 }, t)
+        .from(q(s(`w${i}`)), { ...drawn, duration: 0.4, ease: "power2.out" }, t + 0.3);
+      if (i === 2) tl.from(q(s("stop")), { ...pop, transformOrigin: "50% 50%" }, t + 0.65);
+      tl.fromTo(q(s(`o${i}`)), { opacity: 0, x: -6 }, { opacity: i === 2 ? 0.6 : 1, x: 0 }, t + 0.7)
+        .from(q(s(`i${i}`)), pop, t + 0.85);
+    });
+  },
 };
 
 const drawings: Record<SceneName, () => ReactNode> = {
@@ -420,6 +495,7 @@ const drawings: Record<SceneName, () => ReactNode> = {
   notes: Notes,
   advise: Advise,
   forecast: Forecast,
+  guard: Guard,
 };
 
 // How long the finished frame is held before the loop starts over.
