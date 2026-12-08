@@ -1358,6 +1358,7 @@ html.motion .sign__node {
 .scene[data-scene="chat"] { --c1: var(--accent); --c2: var(--moss); }
 .scene[data-scene="advise"] { --c1: var(--ochre); --c2: var(--plum); }
 .scene[data-scene="forecast"] { --c1: var(--teal); --c2: var(--accent); }
+.scene[data-scene="guard"] { --c1: var(--plum); --c2: var(--moss); }
 .entry:hover .scene,
 .entry:focus-within .scene {
   border-color: var(--c1);

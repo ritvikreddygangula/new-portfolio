@@ -35,8 +35,8 @@ export const hero = {
   // words are the same ones used in Experience and Projects.
   results: [
     { from: "experience", index: 0, highlight: 0 },
+    { from: "project", index: 3, highlight: 1 },
     { from: "project", index: 2, highlight: 1 },
-    { from: "project", index: 1, highlight: 1 },
     { from: "experience", index: 2, highlight: 0 },
     { from: "experience", index: 1, highlight: 1 },
   ] as { from: "experience" | "project"; index: number; highlight: number }[],
@@ -138,7 +138,7 @@ export const experiences: Experience[] = [
   },
 ];
 
-export type SceneName = "point" | "diff" | "failover" | "fan" | "chat" | "notes" | "advise" | "forecast";
+export type SceneName = "point" | "diff" | "failover" | "fan" | "chat" | "notes" | "advise" | "forecast" | "guard";
 
 export type Project = {
   title: string;
@@ -163,6 +163,27 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    title: "Veto",
+    date: "December 2026",
+    description:
+      "A firewall for AI agent tool calls. Before a tool runs, Veto checks the call against rules you write and answers allow, ask a person, or block, with every reason.",
+    highlights: ["1,500 checks/s", "p99 under 4.4 ms", "No LLM decides"],
+    technologies: ["Python", "FastAPI", "CEL", "PostgreSQL", "MCP", "Docker", "Astro"],
+    achievements: [
+      "Policies are CEL expressions in YAML that can read the whole run: block a refund unless the same order was looked up first, or stop the third identical call",
+      "A one-decorator Python SDK (veto-guard on PyPI) checks each guarded tool before it runs and reports the result after, so later rules can use it",
+      "Deterministic: no AI model makes the decision, so the same call in the same run state always gets the same answer",
+      "Fails closed on policy errors and when the server can't be reached; retries reuse an idempotency key so no call is recorded twice",
+      "veto test replays 488 labeled calls and reports precision and recall on every push; CI fails on any regression",
+      "Serves about 1,500 requests a second with 99% of checks under 4.4 ms on one laptop; runs in memory or Postgres, with per-run row locks across servers",
+      "Guards MCP tools too: a blocked call comes back as a tool error with the reasons, so the model can correct itself",
+    ],
+    github: "https://github.com/ritvikreddygangula/veto",
+    demo: "https://veto.ritvikreddy.dev/",
+    scene: "guard",
+    sceneAlt: "Three agent tool calls reach Veto's line: a lookup runs, a 250 refund waits for approval, and a 900 refund is blocked",
+  },
   {
     title: "TagAlong",
     date: "November 2026",
