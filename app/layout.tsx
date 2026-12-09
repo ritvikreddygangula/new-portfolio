@@ -70,9 +70,9 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before first paint. Sets the saved theme, or the system's when nothing is saved, and turns on hidden-until-revealed styles only
+// Runs before first paint. Uses the editorial light theme unless a visitor saved dark mode, and turns on hidden-until-revealed styles only
 // when JavaScript and motion are both available. If the bundle never arrives, content shows anyway.
-const flags = `(function(){var d=document.documentElement;var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t?t==='light':matchMedia('(prefers-color-scheme: light)').matches)d.classList.add('light');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('ready'))d.classList.remove('motion')},3500)}})()`;
+const flags = `(function(){var d=document.documentElement;var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark')d.classList.add('light');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('ready'))d.classList.remove('motion')},3500)}})()`;
 
 const jsonLd = {
   "@context": "https://schema.org",

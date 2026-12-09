@@ -1,78 +1,90 @@
 # Design
 
-Second direction, after the owner's review of the first (cluster-graph hero, blue on black, sans only).
+The owner selected **Direction A: The editorial**, plus all six improvements in the visual choice board:
+three featured projects, one signature interaction, sharper opening copy, a stronger personal moment,
+varied layouts with a work-first flow, and a direct contact invitation.
 
 ## Brief
 
 - **Subject:** Ritvik Reddy Gangula, software engineer, CS at Arizona State (May 2027), karate black belt.
-- **Audience:** recruiters and engineers. **Job:** get interviews.
-- **Constraints:** every role, project, metric and link is copied as written. Light and dark. Vercel.
-- **Owner's review, applied:** colour portrait; no text running the width of the screen; a warm, authored
-  palette and type (the warmth of claude.ai was the reference, not its brand); karate as its own moment;
-  About in one screen; keep the signature emblem; "Now exploring" in the hero; replace the hero graph with
-  something that shows AI work (RAG, LLM as judge); a centered glass island for navigation; company logos
-  and sites beside the employer names; the cluster simulation moves into Forge's detail view.
+- **Audience:** recruiters and engineers. **Job:** earn interest in the work and make contact easy.
+- **Character:** warm, personal, assured. Editorial typography and a colour portrait establish the person;
+  the work supplies the evidence.
+- **Truth:** retain the existing roles, projects, dates, metrics, achievements, technologies and links.
+  Headlines and invitations may be rewritten without inventing claims.
+- **Platform:** responsive Next.js, light and dark themes, deployed on Vercel.
 
-## Concept card
+## Opening and flow
 
-```
-Idea:        Practice, feedback, repeat: a calm page that puts one real result in front of you at a time.
-Metaphor:    The dojo. One technique at a time, done properly, then the next.
-Signature:   The hero card: a single result set large in serif, held for a few seconds, then the next,
-             with a dot that fills as its time runs.
-Emotion:     Calm, exact, confident. Readable by someone who is not an engineer.
-Motion verb: Strike and hold. Quick out, then completely still.
-Screenshot:  The serif name beside "560+ team hours saved per quarter".
-```
+The hero pairs the Boska headline **“A little discipline. A lot of build.”** with the existing portrait in
+an arch-topped frame. The second phrase is clay italic. The short introduction names Ritvik and his work
+on backend systems and AI agents. “Explore my work” leads to projects; “Let’s talk” leads to contact.
+The portrait caption reads “Engineer. Black belt. Always practicing.” A compact strip carries school,
+graduation and the existing GCM Grosvenor result.
 
-**History.** The first version of this direction put a live retrieval panel in the hero (question, scored
-passages, judge, quoted answer). The owner found it overwhelming and confusing for non-technical visitors,
-so it was replaced by the result card. The words on the card are the same highlights and summaries used in
-Experience and Projects (`hero.results` only points at them).
+The page order is **hero → selected work → experience → about → skills → contact → footer**.
+Selected work alternates a full-width interactive feature with two copy-and-media compositions, giving
+the scroll a different rhythm from the experience rows and personal section.
 
-## System
+## Visual system
 
 | Role | Dark | Light |
 |---|---|---|
-| ground | `#1c1a17` | `#f3efe4` |
-| surface | `#25221e` | `#ebe5d6` |
-| ink | `#f0ebdf` | `#1f1c17` |
-| muted | `#a8a092` | `#5f594d` |
-| accent (clay) | `#e27a54` | `#a63c1a` |
-| moss (passes, healthy) | `#a3b684` | `#45662f` |
-| fault | `#ef6247` | `#b3261e` |
+| Ground | `#1c1a17` | `#f2eee3` |
+| Surface | `#25221e` | `#e8e2d5` |
+| Ink | `#f0ebdf` | `#292d26` |
+| Muted | `#a8a092` | `#625f53` |
+| Clay accent | `#e27a54` | `#a23e29` |
+| Moss | `#a3b684` | `#45662f` |
 
-The clay is the red of the polo logo in the portrait pushed toward earth; the moss is the garden behind him.
-The theme follows the system until the visitor picks one.
+Light is the initial theme; a saved dark preference is respected. The Veto feature uses a forest-green
+`#263e31` surface with cream ink in both themes.
 
-- **Type:** Boska (Fontshare) for the name, section titles, employer and project names, the statement and
-  the hero result; italic for the surname. Supreme for reading text. Martian Mono
-  only for data. Mrs Saint Delafield only for the signature.
-- **Grid:** one centered column, 72rem. Reading text never exceeds about 46rem.
-- **Shape:** 18px on surfaces (panel, portrait, simulation), full pills for anything you press, glass only
-  on the island.
-- **Motion:** one ease out family; the stamp alone overshoots. GSAP ticker is the only clock; Lenis scroll.
-- **Idle:** the card moves to the next result every 3.5 s. It waits while pointed at, focused or off screen.
-- **Reduced motion:** the card stays on the first result until a dot is pressed; no smooth scroll.
-
-## Karate
-
-- A card in About, in his words, with the quote, under a stitched black belt.
+- **Type:** Boska for display headlines, section and project names, and personal statements; italic for
+  editorial emphasis. Supreme for reading. Martian Mono only for data and tool calls. Mrs Saint Delafield
+  only for the signature.
+- **Grid:** centered 72rem canvas, bounded reading measures, generous space between distinct sections.
+  Hero and project columns stack on smaller screens.
+- **Shape:** a photographic arch in the hero, restrained corners on project media and the Veto feature,
+  pill actions and a glass navigation island.
+- **Motion:** one coordinated opening reveal, existing GSAP/Lenis scroll treatment, and purposeful
+  interaction states. Reduced motion removes the opening animation and smooth scroll. Content and
+  controls remain available without animation.
 
 ## Navigation
 
-A centered glass island (blur, saturation, top highlight). A lens of thicker glass sits under the current
-section and slides to whatever is pointed at. On phones the island moves to the bottom, where the thumb is.
-The signature emblem stays fixed top left, like the island; content fades out before it reaches either.
+Keep the signature emblem and centered glass island, with **Work / Experience / About / Contact**.
+The lens follows the current or pointed section. On phones the island moves to the bottom.
+Company logos and employer-site links remain beside experience entries.
 
-## Project scenes
+## Selected work
 
-Each project has a small looping picture of what it does (`components/scene.tsx`), in place of the
-earlier node-and-edge drawings: a board being pointed at, two filings compared, a leader failing over,
-a chat, a transcript becoming action items. The markup alone is the finished frame (reduced motion,
-no JS); a GSAP timeline replays it only while it is on screen. Labels use words and numbers already
-in the project's own copy.
+- **Veto:** the dominant green feature pairs its description and links with an interactive, local
+  illustration. Three buttons select order lookup, a $250 refund requiring human approval, or a blocked
+  $900 refund. Tool status, explanation and decision symbol update together. The example explicitly
+  labels its rules as illustrative: it calls no service, executes no tools and moves no money.
+- **TagAlong:** its actual click-to-load YouTube demo is visible beside the project story.
+- **Forge:** its actual recorded video is visible in a reversed desktop composition. The existing
+  cluster simulation remains inside its technical disclosure.
+- **Archive:** the other six projects remain in a native expandable disclosure, including their links,
+  scenes, achievements and any recorded demos. Existing scene animations run only while visible.
 
-## Not changed
+Featured technical details use native disclosures. Opening or closing them refreshes scroll
+measurements; media and the Veto interaction do not require opening technical details.
 
-The fold rows, the contact form.
+## Personal moment and contact
+
+About pairs the existing statement and education facts with Ritvik’s own words:
+**“Karate taught me focus, and how important feedback is.”** The stitched black belt supports the quote;
+the headshot is already established in the hero. “Now exploring” moves here with its existing topics,
+update date and conversation link.
+
+Contact leads with **“Building something I could help with?”** and a direct email action. Resume,
+LinkedIn, the visible email address and copy-email control stay close by. The existing message form is
+available in a secondary native disclosure.
+
+## Earlier directions
+
+Earlier versions explored a cluster-graph hero and a retrieval panel. The retrieval panel was too dense
+for non-technical visitors and became a rotating result card. The approved editorial direction now
+replaces that carousel with the portrait and introduces a simpler hands-on Veto example in the work.

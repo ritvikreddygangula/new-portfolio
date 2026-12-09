@@ -1,52 +1,35 @@
+"use client";
+
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
-import { SectionHead } from "@/components/section-head";
-import { contact, site } from "@/data/site";
-
-const channels = [
-  { name: "Email", value: site.email, href: `mailto:${site.email}`, external: false },
-  { name: "LinkedIn", value: site.linkedin.label, href: site.linkedin.href, external: true },
-  { name: "GitHub", value: site.github.label, href: site.github.href, external: true },
-];
+import { site } from "@/data/site";
 
 export function ContactSection() {
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title" tabIndex={-1}>
-      <SectionHead id="contact" title={contact.heading} />
+      <div className="contact__invitation">
+        <h2 id="contact-title">Building something<br />I could <em>help with?</em></h2>
+        <p className="contact__lede">Let’s talk about backend systems, AI agents, or your next project.</p>
 
-      <p className="contact__intro" data-reveal="">
-        {contact.intro}
-      </p>
-
-      <div className="contact__grid">
-        <div data-reveal="">
-          <h3 className="contact__sub">Contact information</h3>
-          <ul className="channels">
-            {channels.map((c) => (
-              <li key={c.name}>
-                <a
-                  className="channel"
-                  href={c.href}
-                  target={c.external ? "_blank" : undefined}
-                  rel={c.external ? "noopener noreferrer" : undefined}
-                >
-                  <span className="channel__k">{c.name}</span>
-                  <span className="channel__v">{c.value}</span>
-                  <span className="channel__arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <CopyEmail email={site.email} />
+        <div className="contact__actions">
+          <a className="btn btn--solid" href={`mailto:${site.email}`}>
+            <span>Start a conversation</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+              <path d="M4 16 16 4M4 4h12v12" />
+            </svg>
+          </a>
+          <a className="link" href={site.resume} target="_blank" rel="noopener noreferrer">View resume</a>
+          <a className="link" href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
 
-        <div data-reveal="">
-          <h3 className="contact__sub">Send a message</h3>
-          <ContactForm endpoint={site.formEndpoint} />
-        </div>
+        <a className="contact__email" href={`mailto:${site.email}`}>{site.email}</a>
+        <CopyEmail email={site.email} />
       </div>
+
+      <details className="contact__optional" onToggle={() => window.dispatchEvent(new Event("layout"))}>
+        <summary>Prefer to leave a message here?</summary>
+        <div className="contact__form"><ContactForm endpoint={site.formEndpoint} /></div>
+      </details>
     </section>
   );
 }

@@ -16,10 +16,9 @@ export const site = {
 };
 
 export const nav = [
-  { name: "About", id: "about" },
+  { name: "Work", id: "projects" },
   { name: "Experience", id: "experience" },
-  { name: "Projects", id: "projects" },
-  { name: "Skills", id: "skills" },
+  { name: "About", id: "about" },
   { name: "Contact", id: "contact" },
 ];
 
