@@ -23,8 +23,9 @@ The portrait caption reads “Engineer. Black belt. Always practicing.” A comp
 graduation and the existing GCM Grosvenor result.
 
 The page order is **hero → selected work → experience → about → skills → contact → footer**.
-Selected work alternates a full-width interactive feature with two copy-and-media compositions, giving
-the scroll a different rhythm from the experience rows and personal section.
+Selected work alternates a compact green interactive feature with two copy-and-media compositions,
+followed by a visible grid of six smaller project cards. Experience sits in its own pale sage panel
+with a career timeline, giving it a clear boundary against the paper background. Every role starts collapsed.
 
 ## Visual system
 
@@ -59,15 +60,16 @@ Company logos and employer-site links remain beside experience entries.
 
 ## Selected work
 
-- **Veto:** the dominant green feature pairs its description and links with an interactive, local
+- **Veto:** the compact green feature pairs its description and links with an interactive, local
   illustration. Three buttons select order lookup, a $250 refund requiring human approval, or a blocked
   $900 refund. Tool status, explanation and decision symbol update together. The example explicitly
   labels its rules as illustrative: it calls no service, executes no tools and moves no money.
 - **TagAlong:** its actual click-to-load YouTube demo is visible beside the project story.
 - **Forge:** its actual recorded video is visible in a reversed desktop composition. The existing
   cluster simulation remains inside its technical disclosure.
-- **Archive:** the other six projects remain in a native expandable disclosure, including their links,
-  scenes, achievements and any recorded demos. Existing scene animations run only while visible.
+- **Other projects:** six small cards stay visible in a responsive three/two/one-column grid. Each
+  retains its date, description, results, and links, with achievements and recorded media in individual
+  technical disclosures. There is no workshop/archive disclosure.
 
 Featured technical details use native disclosures. Opening or closing them refreshes scroll
 measurements; media and the Veto interaction do not require opening technical details.
@@ -80,8 +82,13 @@ the headshot is already established in the hero. “Now exploring” moves here 
 update date and conversation link.
 
 Contact leads with **“Building something I could help with?”** and a direct email action. Resume,
-LinkedIn, the visible email address and copy-email control stay close by. The existing message form is
-available in a secondary native disclosure.
+LinkedIn, the visible email address and copy-email control stay close by. The message form is always
+open in a full-sized right column on desktop and stacks below the invitation on smaller screens.
+
+## Decorative options
+
+`public/handcrafted-options.html` is a separate visual choice board with margin notes, a line monogram,
+a belt stitch detail, and a maker’s mark. No decorative option has been applied to the portfolio.
 
 ## Earlier directions
 
