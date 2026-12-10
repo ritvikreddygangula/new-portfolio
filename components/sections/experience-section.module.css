@@ -1,0 +1,166 @@
+.experience {
+  padding-top: clamp(4rem, 7vw, 7rem);
+}
+
+.panel {
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+  border: 1px solid color-mix(in srgb, var(--moss) 28%, var(--ground));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--moss) 11%, var(--ground));
+}
+
+.panel :global(.shead) {
+  padding-top: 0;
+  margin-bottom: 1.75rem;
+}
+
+.panel :global(.shead__rule),
+.panel :global(.shead__node) {
+  display: none;
+}
+
+.panel :global(.shead__meta) {
+  font-family: var(--f-sans);
+  font-size: .8125rem;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 1.5rem;
+  border-bottom: 0;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: .25rem;
+  top: 2.15rem;
+  bottom: 2rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--moss) 45%, var(--ground));
+}
+
+.timeline :global(.entry) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(7.5rem, .75fr) minmax(0, 3fr);
+  gap: 1.75rem;
+  padding: 1.75rem 0;
+  border-top-color: color-mix(in srgb, var(--moss) 23%, var(--ground));
+}
+
+.timeline :global(.entry):first-child {
+  border-top: 0;
+}
+
+.timeline :global(.entry)::before {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: 2.1rem;
+  width: .5625rem;
+  height: .5625rem;
+  border-radius: 50%;
+  background: var(--moss);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--moss) 11%, var(--ground));
+}
+
+.timeline :global(.entry__aside),
+.timeline :global(.entry__main) {
+  grid-column: auto;
+}
+
+.timeline :global(.entry__when) {
+  padding-top: .25rem;
+  font-family: var(--f-sans);
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+.timeline :global(.entry__when) span:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.timeline :global(.entry__name) {
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.timeline :global(.entry__sum) {
+  font-size: 1rem;
+  max-width: 56ch;
+}
+
+.timeline :global(.entry__role) {
+  font-size: .875rem;
+}
+
+.timeline :global(.marks) {
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.timeline :global(.marks) li {
+  padding-top: .5rem;
+  font-size: .9375rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.timeline :global(.marks) li::before {
+  width: 4px;
+  height: 4px;
+  top: -2px;
+  background: var(--moss);
+}
+
+@media (max-width: 760px) {
+  .panel {
+    padding: 1.5rem;
+  }
+
+  .timeline :global(.entry) {
+    display: block;
+  }
+
+  .timeline :global(.entry__aside) {
+    margin-bottom: .875rem;
+  }
+
+  .timeline :global(.entry__when) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    padding-top: 0;
+  }
+
+  .timeline :global(.marks) {
+    grid-template-columns: 1fr;
+    gap: .75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .panel {
+    padding: 1.25rem 1rem;
+  }
+
+  .timeline {
+    padding-left: 1.25rem;
+  }
+
+  .timeline :global(.entry)::before {
+    left: -1.25rem;
+  }
+
+  .timeline :global(.entry__name) {
+    font-size: 1.5rem;
+    gap: .5rem;
+  }
+
+  .timeline :global(.entry__logo) {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}

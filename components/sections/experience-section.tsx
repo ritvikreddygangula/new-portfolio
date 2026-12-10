@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Entry } from "@/components/entry";
 import { SectionHead } from "@/components/section-head";
 import { experiences } from "@/data/site";
+import styles from "./experience-section.module.css";
 
 // A result wrapped in **double asterisks** is set in the strong ink.
 function Emphasized({ text }: { text: string }) {
@@ -14,39 +15,40 @@ function Emphasized({ text }: { text: string }) {
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="section" aria-labelledby="experience-title" tabIndex={-1}>
-      <SectionHead id="experience" title="Experience" meta={`${experiences.length} roles, 2024 to 2026`} />
+    <section id="experience" className={`section ${styles.experience}`} aria-labelledby="experience-title" tabIndex={-1}>
+      <div className={styles.panel}>
+        <SectionHead id="experience" title="Experience" meta={`${experiences.length} roles, 2024 to 2026`} />
 
-      <ol className="entries">
-        {experiences.map((exp, index) => (
-          <Entry
-            key={exp.company}
-            id={`exp-${index}`}
-            title={exp.company}
-            role={exp.title}
-            logo={exp.logo}
-            site={exp.url ? { href: exp.url, label: new URL(exp.url).hostname.replace(/^www\./, "") } : undefined}
-            summary={exp.summary}
-            marks={exp.highlights}
-            defaultOpen={index === 0}
-            aside={
-              <p className="entry__when">
-                <span>{exp.period}</span>
-                <span>{exp.location}</span>
-              </p>
-            }
-          >
-            <ul className="detail">
-              {exp.achievements.map((a) => (
-                <li key={a}>
-                  <Emphasized text={a} />
-                </li>
-              ))}
-            </ul>
-            <p className="stack">{exp.stack.join(" / ")}</p>
-          </Entry>
-        ))}
-      </ol>
+        <ol className={`entries ${styles.timeline}`}>
+          {experiences.map((exp, index) => (
+            <Entry
+              key={exp.company}
+              id={`exp-${index}`}
+              title={exp.company}
+              role={exp.title}
+              logo={exp.logo}
+              site={exp.url ? { href: exp.url, label: new URL(exp.url).hostname.replace(/^www\./, "") } : undefined}
+              summary={exp.summary}
+              marks={exp.highlights}
+              aside={
+                <p className="entry__when">
+                  <span>{exp.period}</span>
+                  <span>{exp.location}</span>
+                </p>
+              }
+            >
+              <ul className="detail">
+                {exp.achievements.map((a) => (
+                  <li key={a}>
+                    <Emphasized text={a} />
+                  </li>
+                ))}
+              </ul>
+              <p className="stack">{exp.stack.join(" / ")}</p>
+            </Entry>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
