@@ -2146,16 +2146,29 @@ html { scrollbar-color: var(--line-strong) var(--ground); }
 .project-feature--forge .project-feature__copy { grid-column: 2; grid-row: 1; }
 .project-feature--forge .project-feature__media { grid-column: 1; grid-row: 1; }
 .project-notes { border-top: 1px solid var(--line); margin-top: 2rem; }
-.project-notes > summary, .project-archive > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; padding: 1rem 0; min-height: 3rem; font-size: .875rem; }
-.project-notes > summary::-webkit-details-marker, .project-archive > summary::-webkit-details-marker { display: none; }
-.project-notes[open] > summary .entry__plus::after, .project-archive[open] > summary .entry__plus::after { rotate: 0deg; }
+.project-notes > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; padding: 1rem 0; min-height: 3rem; font-size: .875rem; }
+.project-notes > summary::-webkit-details-marker { display: none; }
+.project-notes[open] > summary .entry__plus::after { rotate: 0deg; }
 .project-notes__body { max-width: 50rem; padding-bottom: 1rem; }
 .project-notes .detail { margin-top: .75rem; }
-.project-archive { border-block: 1px solid var(--line-strong); margin-top: 1.5rem; }
-.project-archive > summary { font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.2 var(--f-serif); padding-block: 1.5rem; }
-.project-archive__count { display: inline-block; margin-left: 1rem; color: var(--muted); font: 400 .8125rem var(--f-sans); }
-.project-archive__body { padding-top: 1.5rem; }
-.project-archive .project-feature__links { margin-top: 1.25rem; }
+.other-projects { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line-strong); }
+.other-projects__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; margin-bottom: 1.5rem; }
+.other-projects__head h3 { font: 400 2.25rem/1.1 var(--f-serif); letter-spacing: -.025em; }
+.other-projects__head p { color: var(--muted); font-size: .8125rem; }
+.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.project-card { display: flex; flex-direction: column; min-width: 0; padding: 1.5rem; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--surface) 48%, var(--ground)); }
+.project-card h4 { font: 400 1.75rem/1.1 var(--f-serif); letter-spacing: -.02em; text-wrap: balance; }
+.project-card__date { margin-top: .65rem; color: var(--muted); font-size: .6875rem; }
+.project-card__description { color: var(--muted); font-size: .875rem; line-height: 1.6; margin-top: 1rem; }
+.project-card__highlights { display: flex; flex-wrap: wrap; gap: .4rem .75rem; margin-top: 1.25rem; font-size: .6875rem; }
+.project-card__highlights li { padding-top: .4rem; border-top: 1px solid var(--line); }
+.project-card .project-feature__links { font-size: .8125rem; margin-block: 1.25rem; }
+.project-card .project-notes { margin-top: auto; }
+.project-card .project-notes > summary { font-size: .75rem; }
+.project-card .detail { font-size: .8125rem; }
+.project-card .stack { font-size: .6875rem; overflow-wrap: anywhere; }
+@media(max-width: 1100px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width: 600px) { .project-grid { grid-template-columns: minmax(0, 1fr); } .project-card { padding: 1.25rem; } }
 
 /* The signature interaction is a small, explicit, locally computed example. */
 .veto-demo { --decision: var(--moss); padding: 1.15rem; background: #f2efdf0b; border: 1px solid var(--line-strong); border-radius: 8px; min-width: 0; }
@@ -2247,7 +2260,6 @@ html { scrollbar-color: var(--line-strong) var(--ground); }
   .veto-demo__policy { font-size: .6875rem; }
   .project-feature--tagalong { padding-top: 3.5rem; }
   .project-feature--forge { padding-top: 2rem; }
-  .project-archive__count { display: block; margin: .5rem 0 0; }
   .about__practice { padding: 1.5rem; }
   .about__practice blockquote { font-size: 1.5rem; }
   .contact__actions { gap: 1rem 1.25rem; }

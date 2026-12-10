@@ -1,6 +1,4 @@
-import { Entry } from "@/components/entry";
 import { ProjectDisclosure } from "@/components/project-disclosure";
-import { Scene } from "@/components/scene";
 import { SectionHead } from "@/components/section-head";
 import { Sim } from "@/components/sim";
 import { VetoDemo } from "@/components/veto-demo";
@@ -41,12 +39,15 @@ function ProjectMedia({ project }: { project: Project }) {
   return null;
 }
 
-function ProjectNotes({ project }: { project: Project }) {
+function ProjectNotes({ project, includeMedia = false }: { project: Project; includeMedia?: boolean }) {
   return (
     <ProjectDisclosure summary={`How ${project.title} works`}>
       <ul className="detail">{project.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
       <p className="stack">{project.technologies.join(" / ")}</p>
       {project.sim && <Sim />}
+      {includeMedia && (project.youtube || project.clip) && (
+        <figure className="clip"><ProjectMedia project={project} /><figcaption>A recorded demo of {project.title}.</figcaption></figure>
+      )}
     </ProjectDisclosure>
   );
 }
@@ -54,7 +55,7 @@ function ProjectNotes({ project }: { project: Project }) {
 export function ProjectsSection() {
   const veto = projects.find((project) => project.title === "Veto")!;
   const selected = featuredNames.slice(1).map((name) => projects.find((project) => project.title === name)!);
-  const archive = projects.filter((project) => !featuredNames.includes(project.title));
+  const otherProjects = projects.filter((project) => !featuredNames.includes(project.title));
 
   return (
     <section id="projects" className="section projects selected-work" aria-labelledby="projects-title" tabIndex={-1}>
@@ -95,26 +96,26 @@ export function ProjectsSection() {
         </article>
       ))}
 
-      <ProjectDisclosure className="project-archive" summary={<>There’s more in the workshop. <span className="project-archive__count">{archive.length} more projects</span></>}>
-        <ol className="entries">
-          {archive.map((project) => (
-            <Entry
-              key={project.title}
-              id={`project-${projects.indexOf(project)}`}
-              reveal={false}
-              title={project.title}
-              summary={project.description}
-              marks={project.highlights}
-              aside={<><Scene name={project.scene} label={project.sceneAlt} /><p className="entry__when"><span>{project.date}</span></p></>}
-              links={<ProjectLinks project={project} />}
-            >
-              <ul className="detail">{project.achievements.map((achievement) => <li key={achievement}>{achievement}</li>)}</ul>
-              <p className="stack">{project.technologies.join(" / ")}</p>
-              {(project.youtube || project.clip) && <figure className="clip"><ProjectMedia project={project} /><figcaption>A recorded demo of {project.title}.</figcaption></figure>}
-            </Entry>
+      <div className="other-projects" aria-labelledby="other-projects-title">
+        <header className="other-projects__head">
+          <h3 id="other-projects-title">Other projects</h3>
+          <p>A few more problems I’ve worked on.</p>
+        </header>
+        <ul className="project-grid">
+          {otherProjects.map((project) => (
+            <li key={project.title} className="project-card">
+              <div className="project-card__intro">
+                <h4>{project.title}</h4>
+                <p className="project-card__date">{project.date}</p>
+                <p className="project-card__description">{project.description}</p>
+              </div>
+              <ul className="project-card__highlights">{project.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
+              <ProjectLinks project={project} />
+              <ProjectNotes project={project} includeMedia />
+            </li>
           ))}
-        </ol>
-      </ProjectDisclosure>
+        </ul>
+      </div>
     </section>
   );
 }
