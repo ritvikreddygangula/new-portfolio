@@ -12,14 +12,14 @@ export const site = {
   resume: "https://drive.google.com/file/d/1Cftg989Ngyrtr3NPd3cSpAB34iSJRukc/view?usp=sharing",
   github: { label: "github.com/ritvikreddygangula", href: "https://github.com/ritvikreddygangula" },
   linkedin: { label: "linkedin.com/in/gritvik", href: "https://linkedin.com/in/gritvik" },
+  x: { label: "x.com/ritvikreddyg", href: "https://x.com/ritvikreddyg" },
   formEndpoint: "https://formspree.io/f/mvgrqndk",
 };
 
 export const nav = [
-  { name: "About", id: "about" },
+  { name: "Work", id: "projects" },
   { name: "Experience", id: "experience" },
-  { name: "Projects", id: "projects" },
-  { name: "Skills", id: "skills" },
+  { name: "About", id: "about" },
   { name: "Contact", id: "contact" },
 ];
 
@@ -85,6 +85,17 @@ export type Experience = {
   stack: string[];
 };
 
+// Confirmed upcoming role; work details will be added after the internship begins.
+export const incomingExperience = {
+  company: "Clipboard Health",
+  yc: { label: "YC 17", href: "https://www.ycombinator.com/companies/clipboard" },
+  logo: "/logos/clipboard-health.png",
+  title: "Incoming Software Engineering Intern",
+  period: "Jan 2027",
+  startDate: "2027-01",
+  url: "https://www.clipboard.com/",
+};
+
 export const experiences: Experience[] = [
   {
     title: "Software Engineering Intern",
@@ -109,7 +120,7 @@ export const experiences: Experience[] = [
     url: "https://www.foodforest.ai/",
     logo: "/logos/food-forest-ai.png",
     location: "Philadelphia, PA",
-    period: "June – May 2025",
+    period: "May – Jul 2025",
     summary:
       "Automated data enrichment and quality validation pipelines using Python and GPT, improving dataset reliability across analytics workflows.",
     highlights: ["25+ hours saved per week", "~40% more accurate data"],

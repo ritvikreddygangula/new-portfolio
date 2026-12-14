@@ -12,6 +12,9 @@ export function Footer() {
           <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>
+          <a href={site.x.href} target="_blank" rel="noopener noreferrer">
+            X
+          </a>
           <a href={`mailto:${site.email}`}>Email</a>
           <a href="/#top">Back to top</a>
         </nav>

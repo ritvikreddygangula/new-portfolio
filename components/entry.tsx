@@ -17,6 +17,7 @@ export function Entry({
   marks,
   links,
   defaultOpen = false,
+  reveal = true,
   children,
 }: {
   id: string;
@@ -30,6 +31,7 @@ export function Entry({
   marks: string[];
   links?: ReactNode;
   defaultOpen?: boolean;
+  reveal?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -42,7 +44,7 @@ export function Entry({
   };
 
   return (
-    <li className="entry" data-open={open} data-reveal="">
+    <li className="entry" data-open={open} data-reveal={reveal ? "" : undefined}>
       <div className="entry__aside">{aside}</div>
       <div className="entry__main">
         <h3 className="entry__title">
