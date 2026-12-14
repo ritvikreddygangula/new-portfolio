@@ -12,6 +12,7 @@ export const site = {
   resume: "https://drive.google.com/file/d/1Cftg989Ngyrtr3NPd3cSpAB34iSJRukc/view?usp=sharing",
   github: { label: "github.com/ritvikreddygangula", href: "https://github.com/ritvikreddygangula" },
   linkedin: { label: "linkedin.com/in/gritvik", href: "https://linkedin.com/in/gritvik" },
+  x: { label: "x.com/ritvikreddyg", href: "https://x.com/ritvikreddyg" },
   formEndpoint: "https://formspree.io/f/mvgrqndk",
 };
 

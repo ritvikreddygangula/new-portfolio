@@ -20,6 +20,7 @@ export function ContactSection() {
             </a>
             <a className="link" href={site.resume} target="_blank" rel="noopener noreferrer">View resume</a>
             <a className="link" href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a className="link" href={site.x.href} target="_blank" rel="noopener noreferrer">X</a>
           </div>
 
           <a className="contact__email" href={`mailto:${site.email}`}>{site.email}</a>

@@ -82,7 +82,7 @@ const jsonLd = {
   url: site.url,
   email: `mailto:${site.email}`,
   alumniOf: { "@type": "CollegeOrUniversity", name: "Arizona State University" },
-  sameAs: [site.github.href, site.linkedin.href],
+  sameAs: [site.github.href, site.linkedin.href, site.x.href],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
