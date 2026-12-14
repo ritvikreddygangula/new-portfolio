@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { site } from "@/data/site";
 
 export function HeroSection() {
   return (
@@ -7,11 +6,11 @@ export function HeroSection() {
       <div className="editorial-hero__in">
         <div className="editorial-hero__copy">
           <h1 id="hero-title" className="editorial-hero__title">
-            <span>A little<br />discipline.</span>
-            <em>A lot of build.</em>
+            <span>Ritvik Reddy</span>
+            <em>Gangula</em>
           </h1>
           <p className="editorial-hero__intro">
-            I’m <strong>{site.name}.</strong> I build backend systems that hold up, and AI agents that help people.
+            I build backend systems that hold up, and AI agents that help people.
           </p>
           <div className="hero__actions">
             <a className="btn btn--solid" href="/#projects">Explore my work <span aria-hidden="true">↓</span></a>
