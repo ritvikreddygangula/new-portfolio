@@ -85,6 +85,15 @@ export type Experience = {
   stack: string[];
 };
 
+// Confirmed upcoming role; work details will be added after the internship begins.
+export const incomingExperience = {
+  company: "Clipboard Health",
+  title: "Incoming Software Engineering Intern",
+  period: "Jan 2027",
+  startDate: "2027-01",
+  url: "https://www.clipboard.com/",
+};
+
 export const experiences: Experience[] = [
   {
     title: "Software Engineering Intern",
