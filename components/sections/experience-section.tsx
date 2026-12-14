@@ -27,7 +27,12 @@ export function ExperienceSection() {
               </p>
             </div>
             <div className="entry__main">
-              <h3 className="entry__title"><span className="entry__name">{incomingExperience.company}</span></h3>
+              <h3 className="entry__title">
+                <span className="entry__name">
+                  <img className="entry__logo" src={incomingExperience.logo} alt="" width={36} height={36} loading="lazy" decoding="async" />
+                  <span>{incomingExperience.company}</span>
+                </span>
+              </h3>
               <p className="entry__role">
                 {incomingExperience.title}
                 <a className="link link--ext entry__site" href={incomingExperience.url} target="_blank" rel="noopener noreferrer">

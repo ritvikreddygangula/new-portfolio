@@ -88,6 +88,7 @@ export type Experience = {
 // Confirmed upcoming role; work details will be added after the internship begins.
 export const incomingExperience = {
   company: "Clipboard Health",
+  logo: "/logos/clipboard-health.png",
   title: "Incoming Software Engineering Intern",
   period: "Jan 2027",
   startDate: "2027-01",
