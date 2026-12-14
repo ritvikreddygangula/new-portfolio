@@ -30,7 +30,10 @@ export function ExperienceSection() {
               <h3 className="entry__title">
                 <span className="entry__name">
                   <img className="entry__logo" src={incomingExperience.logo} alt="" width={36} height={36} loading="lazy" decoding="async" />
-                  <span>{incomingExperience.company}</span>
+                  <span>
+                    {incomingExperience.company}{" "}
+                    (<a className="link" href={incomingExperience.yc.href} target="_blank" rel="noopener noreferrer" aria-label="Clipboard on Y Combinator (YC 17)">{incomingExperience.yc.label}</a>)
+                  </span>
                 </span>
               </h3>
               <p className="entry__role">

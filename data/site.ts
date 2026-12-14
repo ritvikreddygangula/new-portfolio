@@ -88,6 +88,7 @@ export type Experience = {
 // Confirmed upcoming role; work details will be added after the internship begins.
 export const incomingExperience = {
   company: "Clipboard Health",
+  yc: { label: "YC 17", href: "https://www.ycombinator.com/companies/clipboard" },
   logo: "/logos/clipboard-health.png",
   title: "Incoming Software Engineering Intern",
   period: "Jan 2027",
