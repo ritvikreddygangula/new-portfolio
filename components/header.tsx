@@ -21,10 +21,9 @@ export function Header() {
         {nav.map((item) => (
           <a key={item.id} className="draw" href={`/#${item.id}`} data-nav={item.id}>{item.name}</a>
         ))}
-        <button type="button" className="swap" onClick={swapBelt} aria-label="Switch between light and dark theme">
-          <svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true">
-            <path d="M1 7h32v5H1z" />
-            <path d="M13 5.5h8v8h-8zM14 12l-4 7h4.4l3-6zM20 12l4 7h-4.4l-3-6z" />
+        <button type="button" className="swap" onClick={swapBelt} aria-label="Switch between light and dark theme" title="Light or dark">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm0 2.4v17.2a8.6 8.6 0 0 1 0-17.2Z" />
           </svg>
         </button>
       </nav>

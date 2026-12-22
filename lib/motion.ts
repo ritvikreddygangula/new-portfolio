@@ -48,15 +48,23 @@ export function initMotion() {
   const ctx = gsap.context(() => {
     const sections = gsap.utils.toArray<HTMLElement>("main section[id]");
 
-    // The header steps aside on the way down and returns on the way up. Over a coloured
-    // field it turns white.
+    // The header steps aside on the way down and returns on the way up, on a solid bar in
+    // the colour of whatever is under it, so it never prints over text.
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const clear = () => (hero ? hero.offsetHeight - innerHeight : 24);
     ScrollTrigger.create({
       start: 0,
       end: "max",
-      onUpdate: (self) => html.classList.toggle("is-away", self.scroll() > 160 && self.direction > 0),
+      onUpdate: (self) => {
+        html.classList.toggle("is-away", self.scroll() > 160 && self.direction > 0);
+        html.classList.toggle("is-solid", self.scroll() > clear());
+      },
     });
     gsap.utils.toArray<HTMLElement>(".exhibit--veto, .exhibit--forge").forEach((el) => {
-      ScrollTrigger.create({ trigger: el, start: "top 40px", end: "bottom 40px", onToggle: (self) => html.classList.toggle("on-field", self.isActive) });
+      ScrollTrigger.create({ trigger: el, start: "top 40px", end: "bottom 40px", onToggle: (self) => {
+        html.classList.toggle("on-field", self.isActive);
+        html.style.setProperty("--bar", self.isActive ? getComputedStyle(el).backgroundColor : "var(--ground)");
+      } });
     });
 
     sections.forEach((section) => {
@@ -79,7 +87,8 @@ export function initMotion() {
 
   return () => {
     ctx.revert();
-    html.classList.remove("on-field", "is-away");
+    html.classList.remove("on-field", "is-away", "is-solid");
+    html.style.removeProperty("--bar");
     document.querySelectorAll("[data-nav]").forEach((a) => a.removeAttribute("aria-current"));
     document.removeEventListener("click", onClick);
     window.removeEventListener("layout", onLayout);
