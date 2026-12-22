@@ -16,9 +16,8 @@ export function CopyEmail({ email }: { email: string }) {
   };
 
   return (
-    <button type="button" className="chip copy" onClick={copy}>
-      <span className="chip__dot" aria-hidden="true" />
-      <span aria-live="polite">{copied ? "Copied" : "Copy email address"}</span>
+    <button type="button" className="btn copy" onClick={copy}>
+      <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
     </button>
   );
 }

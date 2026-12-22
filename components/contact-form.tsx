@@ -27,10 +27,10 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
         body: JSON.stringify(form),
       });
       if (!response.ok) throw new Error(String(response.status));
-      setStatus({ kind: "ok", text: "Message sent! I'll get back to you soon." });
+      setStatus({ kind: "ok", text: "Sent. I’ll write back soon." });
       setForm({ name: "", email: "", message: "" });
     } catch {
-      fail("Failed to send message. Please try again.");
+      fail("That didn’t send. Please try again, or email me.");
     }
   };
 
@@ -38,7 +38,7 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
     <form className="form" onSubmit={submit} noValidate>
       <div className="field">
         <label htmlFor="name">Name</label>
-        <input id="name" name="name" autoComplete="name" value={form.name} onChange={change} placeholder="Your name" />
+        <input id="name" name="name" autoComplete="name" value={form.name} onChange={change} />
       </div>
       <div className="field">
         <label htmlFor="email">Email</label>
@@ -49,7 +49,6 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
           autoComplete="email"
           value={form.email}
           onChange={change}
-          placeholder="your.email@example.com"
         />
       </div>
       <div className="field">
@@ -60,12 +59,11 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
           rows={4}
           value={form.message}
           onChange={change}
-          placeholder="Tell me about your project or just say hello!"
         />
       </div>
       <div className="form__foot">
         <button type="submit" className="btn btn--solid" disabled={status.kind === "sending"}>
-          <span>{status.kind === "sending" ? "Sending..." : "Send Message"}</span>
+          <span>{status.kind === "sending" ? "Sending..." : "Send"}</span>
         </button>
         <p className="form__status" role="status" data-kind={status.kind}>
           {status.kind === "sending" ? "" : status.text}
