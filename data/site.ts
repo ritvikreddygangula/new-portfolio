@@ -24,7 +24,8 @@ export const nav = [
 ];
 
 export const hero = {
-  line: "I build backend systems that hold up, and AI agents that help people.",
+  line: "Software engineer. I build backend systems that hold up, and AI agents that help people.",
+  who: "Karate black belt. CS at Arizona State, May 2027.",
 };
 
 export const about = {
@@ -143,6 +144,8 @@ export type Project = {
   // A small looping picture of what the project does.
   scene: SceneName;
   sceneAlt: string;
+  // The description only repeats the line, so the page shows its points alone.
+  short?: boolean;
   // A playable model of the system sits in the detail view.
   sim?: boolean;
 };
@@ -261,6 +264,7 @@ export const projects: Project[] = [
   },
   {
     slug: "meeting-intelligence",
+    short: true,
     title: "Meeting Intelligence Platform",
     line: "Turns a meeting transcript into a summary and a to-do list.",
     date: "March 2026",
@@ -280,6 +284,7 @@ export const projects: Project[] = [
   },
   {
     slug: "chatify",
+    short: true,
     title: "Chatify",
     line: "Real-time chat with rooms, presence and sync across devices.",
     date: "December 2024",
@@ -300,6 +305,7 @@ export const projects: Project[] = [
   },
   {
     slug: "career-assistant",
+    short: true,
     title: "AI Career Assistant",
     line: "Career recommendations from a language model.",
     date: "May 2025",
@@ -313,13 +319,14 @@ export const projects: Project[] = [
   },
   {
     slug: "stock-forecasting",
+    short: true,
     title: "Stock Price Forecasting",
     line: "An LSTM that forecasts stock prices from past ones.",
     date: "December 2024",
     description: "LSTM-based machine learning model for accurate stock price forecasting.",
     highlights: ["LSTM model", "TensorFlow / Keras", "Time series"],
     technologies: ["TensorFlow", "Keras", "LSTM", "Pandas", "Matplotlib", "Python"],
-    achievements: ["High prediction accuracy", "Time series analysis", "Data visualization"],
+    achievements: ["Time series analysis", "Data visualization"],
     github: "https://github.com/ritvikreddygangula/stock-forecasting",
     scene: "forecast",
     sceneAlt: "A price line is drawn up to today, a window slides over the recent points, and a dashed forecast continues upward",

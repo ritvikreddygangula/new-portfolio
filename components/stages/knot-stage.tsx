@@ -33,7 +33,7 @@ export function KnotHero() {
             scene.current = lib.knotScene({
               rest: 0.1,
               label: "SOFTWARE ENGINEER",
-              labelAt: -13.4,
+              labelAt: -14.6,
               shift: (a) => (a > 1.1 ? [0.02, 0.04] : [0, 0.09]),
               onTension(t) {
                 const wide = Math.round(62 + Math.min(1, Math.max(0, (t - 0.1) / 0.85)) * 63);
@@ -54,6 +54,8 @@ export function KnotHero() {
               Next: <a className="link" href={incomingExperience.url} target="_blank" rel="noopener noreferrer">{incomingExperience.company}</a>, January 2027
               <br />
               Before: <a className="link" href="/#experience">GCM Grosvenor</a>
+              <br />
+              {hero.who}
             </p>
             <div className="hero__actions">
               <a className="btn btn--solid" href="/#projects">See the work</a>

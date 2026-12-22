@@ -19,8 +19,6 @@
   --moss: #8fb57c;
   --fault: #ef6247;
   --ochre: #e0b05a;
-  --teal: #7fb5b0;
-  --plum: #d596b0;
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 45%, transparent);
 
@@ -55,8 +53,6 @@
   --moss: #45662f;
   --fault: #b3261e;
   --ochre: #8a5f0e;
-  --teal: #2d6a66;
-  --plum: #8d3d62;
   color-scheme: light;
 }
 
@@ -184,6 +180,10 @@ button {
   .btn:hover::before {
     scale: 1 1;
   }
+  /* The one already chosen has nothing to fill, so its belt draws tighter instead. */
+  .btn[aria-pressed="true"]:hover::before {
+    scale: 1 0.72;
+  }
   .btn--solid:hover {
     color: var(--fill);
   }
@@ -259,7 +259,7 @@ video:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 0.9rem var(--gutter);
-  transition: translate 0.6s var(--ease), color 0.3s;
+  transition: translate 0.6s var(--ease), color 0.3s, background-color 0.3s;
 }
 .top nav {
   display: flex;
@@ -284,16 +284,19 @@ video:focus-visible {
   fill: currentColor;
 }
 .swap svg {
-  transition: scale 0.4s var(--ease);
+  transition: rotate 0.5s var(--ease);
 }
 .swap:hover svg {
-  scale: 1.25 1;
+  rotate: 180deg;
 }
 html.is-away .top:not(:focus-within) {
   translate: 0 -110%;
 }
 html.on-field .top {
   color: #fff;
+}
+html.is-solid .top {
+  background: var(--bar, var(--ground));
 }
 
 /* ------------------------------------------------------------------ stages */
@@ -445,10 +448,19 @@ html:not(.light) .stage__poster--light {
   text-wrap: pretty;
 }
 .exhibit__proof {
-  margin-top: 1rem;
-  font-size: var(--t-s);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.65rem;
+  margin-top: 1.1rem;
 }
 .exhibit__proof strong {
+  font-size: var(--t-l);
+  font-weight: 760;
+  font-stretch: 68%;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .exhibit__more {
@@ -1044,36 +1056,35 @@ html:not(.light) .stage__poster--light {
   gap: 0.5rem;
 }
 
-/* Project scenes: a small looping picture of what each project does. Each has its own
-   pair of colours from the site's warm family, washed into the card. */
+/* Project scenes: a small looping picture of what each project does, in belt black, white
+   and gold thread on one of the two mats. */
 .scene {
-  --c1: var(--accent);
-  --c2: var(--moss);
+  --mat: var(--blue);
+  --c1: #e3a02c;
+  --c2: #fff;
+  --ink: #fff;
+  --ground: #17181b;
+  --muted: #fff;
+  --accent-ink: #17181b;
+  --fault: var(--red);
+  --line: rgb(255 255 255 / 0.28);
+  --line-strong: rgb(255 255 255 / 0.6);
   display: block;
   width: 100%;
-  max-width: 17.5rem;
   height: auto;
-  border: 1px solid color-mix(in srgb, var(--c1) 34%, var(--line));
-  border-radius: var(--r-s);
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c2) 26%, transparent), transparent 62%),
-    linear-gradient(155deg, color-mix(in srgb, var(--c1) 30%, var(--surface)), color-mix(in srgb, var(--c1) 8%, var(--surface)) 70%);
-  transition: border-color 0.4s var(--ease);
+  border-radius: var(--r);
+  background: var(--mat);
 }
-.scene[data-scene="point"] { --c1: var(--ochre); --c2: var(--teal); }
-.scene[data-scene="diff"] { --c1: var(--accent); --c2: var(--moss); }
-.scene[data-scene="failover"] { --c1: var(--moss); --c2: var(--ochre); }
-.scene[data-scene="fan"] { --c1: var(--teal); --c2: var(--ochre); }
-.scene[data-scene="notes"] { --c1: var(--plum); --c2: var(--teal); }
-.scene[data-scene="chat"] { --c1: var(--accent); --c2: var(--moss); }
-.scene[data-scene="advise"] { --c1: var(--ochre); --c2: var(--plum); }
-.scene[data-scene="forecast"] { --c1: var(--teal); --c2: var(--accent); }
-.scene[data-scene="guard"] { --c1: var(--plum); --c2: var(--moss); }
+.scene[data-scene="notes"],
+.scene[data-scene="advise"],
+.scene[data-scene="guard"] {
+  --mat: var(--red);
+}
 .sc-t {
   fill: var(--muted);
-  font-family: var(--f-mono);
-  font-size: 5.4px;
-  letter-spacing: 0.02em;
+  font-family: var(--f);
+  font-size: 5.6px;
+  font-weight: 600;
 }
 .sc-t--onacc {
   fill: var(--accent-ink);
@@ -1188,8 +1199,50 @@ html:not(.light) .stage__poster--light {
   stroke-width: 0.8;
   stroke-dasharray: 2.4 2;
 }
-.scene {
-  max-width: none;
+
+/* ------------------------------------------------------------------ tablets, and anything taller than wide */
+@media (max-width: 1100px) {
+  .hero__row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .hero__actions {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .exhibit,
+  .exhibit--tagalong {
+    display: block;
+    min-height: 0;
+    padding-block: 3.5rem 2.5rem;
+  }
+  .exhibit .stage,
+  .exhibit--tagalong .stage {
+    position: relative;
+    inset: auto;
+    height: min(98vw, 62svh);
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .exhibit {
+    display: flex;
+    flex-direction: column;
+  }
+  .exhibit__text {
+    order: -1;
+    width: auto;
+  }
+  .exhibit--tagalong .exhibit__text,
+  .exhibit--tagalong .exhibit__try {
+    width: auto;
+    justify-self: auto;
+  }
+  .exhibit--tagalong .exhibit__name {
+    font-size: var(--t-xl);
+  }
+  .exhibit--tagalong .stage {
+    height: min(84vw, 62svh);
+    margin-block: 1.5rem;
+  }
 }
 
 /* ------------------------------------------------------------------ smaller screens */
@@ -1206,6 +1259,9 @@ html:not(.light) .stage__poster--light {
   }
   html.on-field .top {
     color: inherit;
+  }
+  html.is-solid .top {
+    background: none;
   }
   .sign {
     font-size: 2.6rem;
@@ -1240,39 +1296,6 @@ html:not(.light) .stage__poster--light {
   .hero__row {
     grid-template-columns: 1fr;
     gap: 0.9rem;
-  }
-  .exhibit,
-  .exhibit--tagalong {
-    display: block;
-    min-height: 0;
-    padding-block: 3.5rem 2.5rem;
-  }
-  .exhibit .stage,
-  .exhibit--tagalong .stage {
-    position: relative;
-    inset: auto;
-    height: 98vw;
-    margin-inline: calc(var(--gutter) * -1);
-  }
-  .exhibit {
-    display: flex;
-    flex-direction: column;
-  }
-  .exhibit__text {
-    order: -1;
-    width: auto;
-  }
-  .exhibit--tagalong .exhibit__text,
-  .exhibit--tagalong .exhibit__try {
-    width: auto;
-    justify-self: auto;
-  }
-  .exhibit--tagalong .exhibit__name {
-    font-size: var(--t-xl);
-  }
-  .exhibit--tagalong .stage {
-    height: 84vw;
-    margin-block: 1.5rem;
   }
   .hero__actions .btn {
     flex: 1 1 40%;

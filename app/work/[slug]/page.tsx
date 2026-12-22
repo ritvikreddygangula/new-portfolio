@@ -36,6 +36,10 @@ export default async function ProjectPage({ params }: Props) {
   const p = projects[index];
   const next = projects[(index + 1) % projects.length];
   const Stage = stages[slug as keyof typeof stages];
+  // Three points carry the idea; anything past four waits behind a toggle.
+  const cut = p.achievements.length > 4 ? 3 : 4;
+  const first = p.achievements.slice(0, cut);
+  const rest = p.achievements.slice(cut);
   const links = [
     { href: p.demo, label: "Try it live" },
     { href: p.github, label: "Read the code" },
@@ -66,12 +70,22 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className="wrap case__body">
         <ul className="case__marks" aria-label="In short">
-          {p.highlights.map((h) => <li key={h}>{h}</li>)}
+          {(p.short ? p.achievements : p.highlights).map((h) => <li key={h}>{h}</li>)}
         </ul>
         <div className="case__text">
-          <p className="case__lead">{p.description}</p>
-          <h2>How it works</h2>
-          <ul className="detail">{p.achievements.map((a) => <li key={a}>{a}</li>)}</ul>
+          {!p.short && (
+            <>
+              <p className="case__lead">{p.description}</p>
+              <h2>How it works</h2>
+              <ul className="detail">{first.map((a) => <li key={a}>{a}</li>)}</ul>
+              {rest.length > 0 && (
+                <details className="project-notes">
+                  <summary>More detail <i className="entry__plus" aria-hidden="true" /></summary>
+                  <ul className="detail">{rest.map((a) => <li key={a}>{a}</li>)}</ul>
+                </details>
+              )}
+            </>
+          )}
           <p className="stack">{p.technologies.join(", ")}. {p.date}.</p>
         </div>
       </div>
