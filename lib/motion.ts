@@ -1,16 +1,13 @@
 // Site motion on one clock: Lenis is driven by GSAP's ticker and ScrollTrigger reads Lenis.
-// Reduced motion keeps native scroll and skips every reveal; content is never hidden there.
+// Reduced motion keeps native scroll and skips the pull; content is never hidden, with or without it.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-
-const EASE = "expo.out";
 
 export function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
   const html = document.documentElement;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  html.classList.add("ready");
 
   let lenis: Lenis | null = null;
   const raf = (time: number) => lenis?.raf(time * 1000);
@@ -51,57 +48,39 @@ export function initMotion() {
   const ctx = gsap.context(() => {
     const sections = gsap.utils.toArray<HTMLElement>("main section[id]");
 
-    // Frame: the header steps aside on the way down and returns on the way up.
+    // The header steps aside on the way down and returns on the way up. Over a coloured
+    // field it turns white.
     ScrollTrigger.create({
       start: 0,
       end: "max",
-      onUpdate: (self) => {
-        const y = self.scroll();
-        html.classList.toggle("is-scrolled", y > 24);
-      },
+      onUpdate: (self) => html.classList.toggle("is-away", self.scroll() > 160 && self.direction > 0),
+    });
+    gsap.utils.toArray<HTMLElement>(".exhibit--veto, .exhibit--forge").forEach((el) => {
+      ScrollTrigger.create({ trigger: el, start: "top 40px", end: "bottom 40px", onToggle: (self) => html.classList.toggle("on-field", self.isActive) });
     });
 
     sections.forEach((section) => {
-      const id = section.id;
-      const set = (on: boolean) => {
-        document.querySelectorAll(`[data-nav="${id}"]`).forEach((a) => (on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-      };
-      ScrollTrigger.create({ trigger: section, start: "top 50%", end: "bottom 50%", onToggle: (self) => set(self.isActive) });
+      const links = document.querySelectorAll(`[data-nav="${section.id}"]`);
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 50%",
+        end: "bottom 50%",
+        onToggle: (self) => links.forEach((a) => (self.isActive ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))),
+      });
     });
 
     if (reduced) return;
 
-    // Section rules draw themselves as the section arrives.
-    gsap.utils.toArray<HTMLElement>("[data-rule]").forEach((rule) => {
-      gsap.fromTo(rule, { scaleX: 0 }, {
-        scaleX: 1, ease: "none", transformOrigin: "0 50%",
-        scrollTrigger: { trigger: rule, start: "top 96%", end: "top 58%", scrub: 0.5 },
-      });
-    });
-
-    // Headings rise out of a mask; blocks settle up; the portrait wipes open.
-    gsap.utils.toArray<HTMLElement>("[data-reveal='line']").forEach((el) => {
-      const inner = el.firstElementChild;
-      gsap.set(el, { autoAlpha: 1 });
-      gsap.fromTo(inner, { yPercent: 108 }, { yPercent: 0, duration: 1.1, ease: EASE, scrollTrigger: { trigger: el, start: "top 90%", once: true } });
-    });
-    gsap.utils.toArray<HTMLElement>("[data-reveal='clip']").forEach((el) => {
-      gsap.set(el, { autoAlpha: 1 });
-      gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.3, ease: EASE, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-      const img = el.querySelector("img");
-      if (img) gsap.fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1.6, ease: EASE, scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-    });
-    const blocks = gsap.utils.toArray<HTMLElement>("[data-reveal='']");
-    gsap.set(blocks, { autoAlpha: 0, y: 26 });
-    ScrollTrigger.batch(blocks, {
-      start: "top 90%",
-      once: true,
-      onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.95, ease: EASE, stagger: 0.07, overwrite: true }),
+    // Type arrives slack and is pulled taut.
+    gsap.utils.toArray<HTMLElement>(".exhibit__name, .title, .about blockquote").forEach((el) => {
+      gsap.fromTo(el, { "--pull": 0 }, { "--pull": 1, ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 45%", scrub: 0.4 } });
     });
   });
 
   return () => {
     ctx.revert();
+    html.classList.remove("on-field", "is-away");
+    document.querySelectorAll("[data-nav]").forEach((a) => a.removeAttribute("aria-current"));
     document.removeEventListener("click", onClick);
     window.removeEventListener("layout", onLayout);
     gsap.ticker.remove(raf);
