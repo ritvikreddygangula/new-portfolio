@@ -16,14 +16,12 @@
   --gold: #d8901c;
   --accent: var(--gold);
   --accent-ink: #131417;
-  --moss: #8fb57c;
   --fault: #ef6247;
   --ochre: #e0b05a;
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 45%, transparent);
 
   --f: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
-  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --f-sign: var(--font-sign), "Snell Roundhand", cursive;
 
   --t-xl: clamp(3.25rem, 1.6rem + 6.6vw, 8.5rem);
@@ -49,7 +47,6 @@
   --belt: #17181b;
   --accent: #131417;
   --accent-ink: #ecedec;
-  --moss: #45662f;
   --fault: #b3261e;
   --ochre: #8a5f0e;
   color-scheme: light;
@@ -147,7 +144,7 @@ button {
   background: none;
   --fill: var(--ink);
   --on: var(--ground);
-  transition: color 0.3s var(--ease-soft);
+  transition: color 0.3s var(--ease-soft), box-shadow 0.3s var(--ease);
 }
 .btn::before {
   content: "";
@@ -179,9 +176,9 @@ button {
   .btn:hover::before {
     scale: 1 1;
   }
-  /* The one already chosen has nothing to fill, so its belt draws tighter instead. */
-  .btn[aria-pressed="true"]:hover::before {
-    scale: 1 0.72;
+  /* The one already chosen has nothing left to fill, so it swells instead. */
+  .btn[aria-pressed="true"]:hover {
+    box-shadow: 0 0 0 3px var(--fill);
   }
   .btn--solid:hover {
     color: var(--fill);
@@ -200,6 +197,7 @@ button {
   transition: text-decoration-thickness 0.25s, text-underline-offset 0.25s;
   padding-block: 0.3rem;
 }
+video:focus,
 video:focus-visible {
   outline: 3px solid var(--ink);
 }
@@ -272,6 +270,11 @@ video:focus-visible {
   font-size: 2.9rem;
   line-height: 1;
   padding: 0.1em 0.2em 0 0;
+  transform-origin: 0 50%;
+  transition: scale 0.45s var(--ease);
+}
+.sign:hover {
+  scale: 1.14 1;
 }
 .swap {
   display: grid;
@@ -361,7 +364,8 @@ html:not(.light) .stage__poster--light {
 .hero__name {
   --wide: 62%;
   font-weight: 760;
-  font-size: min(7.7vw, 13rem);
+  font-size: min(7.5vw, 13rem);
+  word-spacing: 0.05em;
   font-stretch: var(--wide);
   line-height: 0.9;
   letter-spacing: -0.035em;
@@ -491,6 +495,12 @@ html:not(.light) .stage__poster--light {
   gap: 0.5rem;
   margin-top: 0.9rem;
 }
+.exhibit__say {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
 .exhibit__note {
   margin-top: 0.75rem;
   font-size: var(--t-data);
@@ -534,6 +544,7 @@ html:not(.light) .stage__poster--light {
   padding-block: 0.7rem;
 }
 .more__name {
+  word-spacing: 0.05em;
   font-size: var(--t-l);
   font-weight: 700;
   font-stretch: 62%;
@@ -845,8 +856,10 @@ html:not(.light) .stage__poster--light {
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
-.case__text h2 {
+.case__text h2:not(:first-child) {
   margin-top: 2.5rem;
+}
+.case__text h2 {
   font-size: var(--t-m);
   font-weight: 700;
 }
@@ -910,14 +923,15 @@ html:not(.light) .stage__poster--light {
   gap: 1.5rem;
   padding-block: clamp(3rem, 7vw, 6rem) 2rem;
 }
-.case__next .taut {
+.case__big {
   font-size: var(--t-xl);
+  word-spacing: 0.05em;
   font-weight: 760;
   font-stretch: 62%;
   line-height: 0.9;
   letter-spacing: -0.04em;
 }
-.case__next .taut span {
+.case__big span {
   display: block;
   margin-bottom: 0.6rem;
   font-size: var(--t-m);
@@ -959,15 +973,20 @@ html:not(.light) .stage__poster--light {
 }
 
 /* ------------------------------------------------------------------ kept from the previous site */
-/* The Forge model, inside the project's detail view. Healthy is moss, down is red. */
+/* The Forge model, on its page: the blue mat, gold for healthy, pale red for down. */
 .sim {
-  max-width: 46rem;
-  margin-top: 1.75rem;
-  border: 1px solid var(--line);
+  max-width: 72rem;
   border-radius: var(--r);
-  background: var(--surface);
   overflow: clip;
-  --accent: var(--moss);
+  --surface: var(--blue);
+  --ground: var(--blue);
+  --ink: #fff;
+  --muted: #fff;
+  --accent: #e9ab3b;
+  --fault: #ff8d78;
+  --line: rgb(255 255 255 / 0.25);
+  background: var(--blue);
+  color: #fff;
 }
 .sim__head {
   display: flex;
@@ -991,7 +1010,7 @@ html:not(.light) .stage__poster--light {
   display: block;
   width: 100%;
   height: 100%;
-  font-family: var(--f-mono);
+  font-family: var(--f);
   touch-action: pan-y;
   cursor: crosshair;
   --ground: var(--surface);
@@ -1006,7 +1025,7 @@ html:not(.light) .stage__poster--light {
   gap: 0.6rem;
   min-height: 1.6em;
   margin-bottom: 0.8rem;
-  font-family: var(--f-mono);
+  font-family: var(--f);
   font-size: var(--t-data);
   line-height: 1.6;
 }
@@ -1035,7 +1054,7 @@ html:not(.light) .stage__poster--light {
   gap: clamp(1rem, 2vw, 2.25rem);
 }
 .hud__stats dt {
-  font-family: var(--f-mono);
+  font-family: var(--f);
   font-size: 0.65625rem;
   color: var(--muted);
   white-space: nowrap;
@@ -1238,6 +1257,10 @@ html:not(.light) .stage__poster--light {
   .exhibit--tagalong .exhibit__name {
     font-size: var(--t-xl);
   }
+  /* The belts fade in from the mat instead of starting at a hard edge under the words. */
+  .exhibit--forge .stage {
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
   .exhibit--tagalong .stage {
     height: min(84vw, 62svh);
     margin-block: 1.5rem;
@@ -1261,6 +1284,9 @@ html:not(.light) .stage__poster--light {
   }
   html.is-solid .top {
     background: none;
+  }
+  html:has(.case > .exhibit--veto, .case > .exhibit--forge) .sign {
+    color: #fff;
   }
   .sign {
     font-size: 2.6rem;
