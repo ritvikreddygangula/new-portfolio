@@ -105,8 +105,8 @@ awareness, 3D models, simulation and front-end work. It does not mention Three.j
 | 14. TagAlong needs a video | Let them point | A blackboard. Point at a term and read, or listen to, what the student hears |
 | 15. Forge is jargon | Show a failure | Three belts hold a tray of jobs. Cut the leader: it sags, another leads, nothing falls |
 | 16, 17, 22. Everything has equal weight | One number each | One sentence and one number per project and per role |
-| 18, 19, 20. Nine full projects, details trapped in accordions | List plus pages | Three stages, six lines, nine pages with their own links. The unused line drawings from `main` now sit on them |
-| 5. Glass island | Plain bar | Dark mode swaps the black belt for a white one |
+| 18, 19, 20. Nine full projects, details trapped in accordions | List plus pages | Three stages, six lines, nine pages with their own links. The unused line drawings from `main` now sit on them, recoloured as belt, thread and mat |
+| 5. Glass island | Plain bar | A solid bar in the colour of the mat under it. Dark mode swaps the black belt for a white one |
 | 23. Next job looks empty | Lead with it | “Next” is the widest word in Experience |
 | 28. 41 skills | One line | One line, full list on demand |
 | 32, 33. Ends on nothing | End on the idea | The footer is the same knot, tight, sewn “Always practicing”. The 404 is a belt with no knot |
@@ -117,8 +117,8 @@ Same machine, production builds, same tools.
 
 | Measure | Before | After |
 |---|---|---|
-| Visible words, home | 1,259 | 444 |
-| Length, desktop / phone | 8.3 / 13.3 screens | 8.3 / 8.9 screens. Desktop is the same length because each project now gets a full screen |
+| Visible words, home | 1,259 | 477 |
+| Length, desktop / phone | 8.3 / 13.3 screens | 8.9 / 9.4 screens. Desktop is slightly longer because each project now gets a full screen |
 | Moves at rest | No | Yes, and stops off screen or with reduced motion |
 | Mobile LCP, throttled | 2.8 s | 0.6 s |
 | Serious axe violations | 1 | 0 |

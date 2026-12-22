@@ -23,12 +23,14 @@ The site before this one is in git at `455c516`. Why it changed is in [docs/port
 
 - **Type:** Archivo for everything. Its width axis (62% to 125%) is the expressive part. Mrs Saint Delafield is only the signature.
 - **Shape:** 4 px corners on controls and media. No cards, shadows or gradients in the page itself.
+- **Header:** clear at the top of a page. Once scrolled it is a solid bar in the colour of the mat under it, and hides on the way down.
 - **Copy:** one sentence and one number per project or role on the home page. The rest lives on `/work/[slug]`.
 
 ## Page
 
 1. **Hero:** knot, name, one line, next job, four actions.
 2. **Veto:** send a call at the gate. **TagAlong:** point at the board. **Forge:** cut a belt.
+   On screens taller than they are wide, each stage sits between its words and its buttons.
 3. **Also built:** six one-line rows.
 4. **Experience:** result first, company second, detail on demand.
 5. **About:** photo, the karate line, two sentences, tools on demand.
@@ -41,4 +43,5 @@ The site before this one is in git at `455c516`. Why it changed is in [docs/port
 - `lib/stage/runtime.ts` owns one WebGL renderer and copies each visible stage into its own 2D canvas.
 - Three.js loads after the page is readable. Until then, and without WebGL, stills from `public/stage` stand in.
   After changing a scene, run `scripts/shoot-posters.mjs` again.
+- A stage acts on a click or tap, never on the start of a scroll. Buttons pressed before a scene loads are replayed into it.
 - With reduced motion, scenes draw one finished frame per change. If frames run slow, resolution drops first.
