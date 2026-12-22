@@ -90,7 +90,7 @@ export const experiences: Experience[] = [
     logo: "/logos/food-forest-ai.png",
     location: "Philadelphia, PA",
     period: "May to Jul 2025",
-    proof: { value: "25+ hours", label: "of manual work saved every week" },
+    proof: { value: "25+ hours", label: "saved every week" },
     summary:
       "Automated data enrichment and quality validation pipelines using Python and GPT, improving dataset reliability across analytics workflows.",
     highlights: ["25+ hours saved per week", "~40% more accurate data"],
@@ -107,7 +107,7 @@ export const experiences: Experience[] = [
     company: "Greater Hyderabad Municipal Corporation",
     location: "Hyderabad, India",
     period: "May to Aug 2024",
-    proof: { value: "3.4 → 0.8 s", label: "to open a permit history" },
+    proof: { value: "3.4 → 0.8 s", label: "first render of a 5,000-record permit history" },
     summary:
       "Backend APIs and a fast React frontend for a civic permit portal used by 15,000+ citizens and officers.",
     highlights: ["75% faster reads", "3.4s → 0.8s render", "65% fewer search calls"],
@@ -224,7 +224,7 @@ export const projects: Project[] = [
   {
     slug: "forge",
     title: "Forge",
-    line: "Runs jobs across many machines. When the leader dies, another takes over and no job is lost.",
+    line: "Runs jobs across a group of workers. When the leader dies, another takes over and every accepted job survives.",
     proof: { value: "145 ms", label: "median leader failover, 0 acknowledged jobs lost" },
     date: "January 2026",
     description:
