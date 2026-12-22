@@ -11,6 +11,14 @@ export function KnotHero() {
   const name = useRef<HTMLHeadingElement>(null);
   const scene = useRef<KnotScene | null>(null);
 
+  const early = useRef(false);
+  const pull = () => {
+    if (scene.current) return scene.current.pull(0.95);
+    // Before the scene arrives the name still answers; the belt catches up.
+    early.current = !early.current;
+    name.current?.style.setProperty("--wide", early.current ? "125%" : "62%");
+  };
+
   const read = () => {
     const run = (root.current?.offsetHeight ?? 0) - innerHeight;
     if (run > 40) scene.current?.scroll(Math.max(0, Math.min(1, scrollY / (run * 1.05))) * 0.9);
@@ -41,6 +49,7 @@ export function KnotHero() {
               },
             });
             read();
+            if (early.current) scene.current.pull(0.95);
             return scene.current;
           }}
         />
@@ -61,7 +70,7 @@ export function KnotHero() {
               <a className="btn btn--solid" href="/#projects">See the work</a>
               <a className="btn" href={site.resume} target="_blank" rel="noopener noreferrer">Résumé</a>
               <a className="btn" href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
-              <button type="button" className="btn hero__pull" onClick={() => scene.current?.pull(0.95)}>Pull the belt</button>
+              <button type="button" className="btn hero__pull" onClick={pull}>Pull the belt</button>
             </div>
           </div>
         </div>

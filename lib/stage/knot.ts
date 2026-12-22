@@ -21,4 +21,3 @@ export function knotPath(tight: number): Path {
     for (let c = 0; c < 6; c++) o[c] = (get(j - 1, c) * w0 + get(j, c) * w1 + get(j + 1, c) * w2 + get(j + 2, c) * w3) / (c < 3 ? pos : dir);
   };
 }
-export const knotSamples = n;

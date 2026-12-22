@@ -15,16 +15,19 @@ export function VetoStage({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState(0);
   const [approved, setApproved] = useState(false);
   const sent = useRef(0);
+  const passed = useRef(false);
   const now = calls[active];
 
   const send = (i: number) => {
     setActive(i);
     sent.current = i;
     setApproved(false);
+    passed.current = false;
     scene.current?.send(i, calls[i].verdict);
   };
   const approve = () => {
     setApproved(true);
+    passed.current = true;
     scene.current?.approve();
   };
 
@@ -37,6 +40,7 @@ export function VetoStage({ children }: { children: React.ReactNode }) {
           scene.current = lib.vetoScene(calls.map((c) => c.call));
           // A button may have been pressed before the scene arrived.
           if (sent.current) scene.current.send(sent.current, calls[sent.current].verdict);
+          if (passed.current) scene.current.approve();
           return scene.current;
         }}
       />

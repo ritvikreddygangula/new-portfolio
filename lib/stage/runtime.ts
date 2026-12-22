@@ -2,7 +2,7 @@
 // on screen its scene is drawn here and copied across. That keeps every stage locked to the scroll,
 // needs one GPU context instead of five, and leaves the last picture in place if the context dies.
 import { gsap } from "gsap";
-import { ACESFilmicToneMapping, DirectionalLight, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, WebGLRenderer, type Texture } from "three";
+import { ACESFilmicToneMapping, DirectionalLight, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, Texture, WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export type StageScene = {
@@ -17,6 +17,10 @@ export type StageScene = {
   /** Pointer in -1..1 stage space, or null when it leaves. Return a CSS cursor. */
   point?(x: number, y: number, kind: "move" | "down" | "up"): string | void;
   leave?(): void;
+  /** A click or a tap, but not the start of a scroll. */
+  tap?(x: number, y: number): void;
+  /** The scene is dragged, so it follows a finger too. Others only follow a mouse. */
+  drags?: boolean;
   /** Set by the stage. Verbs call it so a still scene is redrawn. */
   changed?(): void;
 };
@@ -80,7 +84,8 @@ export function mountStage(canvas: HTMLCanvasElement, s: StageScene, onFirst: ()
 
   const size = () => {
     const r = canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
+    // Resizing would wipe the picture, and a lost context could not redraw it.
+    if (!r.width || !r.height || gl.getContext().isContextLost()) return;
     const cap = Math.sqrt((small ? 1.1e6 : 4.2e6) / (r.width * r.height));
     const dpr = Math.min(devicePixelRatio || 1, small ? 1.75 : 2, cap) * quality;
     w = Math.round(r.width * dpr);
@@ -143,19 +148,30 @@ export function mountStage(canvas: HTMLCanvasElement, s: StageScene, onFirst: ()
   };
   const io = new IntersectionObserver(([e]) => ((visible = e.isIntersecting), (dirty = true)), { rootMargin: "80px" });
   const ro = new ResizeObserver(size);
-  const at = (e: PointerEvent, kind: "move" | "down" | "up") => {
+  const spot = (e: PointerEvent): [number, number] => {
     const r = canvas.getBoundingClientRect();
-    const cursor = s.point?.(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2, kind);
+    return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2];
+  };
+  const at = (e: PointerEvent, kind: "move" | "down" | "up") => {
+    if (e.pointerType === "touch" && !s.drags) return;
+    const cursor = s.point?.(...spot(e), kind);
     canvas.style.cursor = cursor || "";
     dirty = true;
   };
   const move = (e: PointerEvent) => at(e, "move");
+  let pressed: [number, number] | null = null;
   const down = (e: PointerEvent) => {
     if (e.button) return;
     canvas.setPointerCapture(e.pointerId);
+    pressed = [e.clientX, e.clientY];
     at(e, "down");
   };
-  const up = (e: PointerEvent) => at(e, "up");
+  const up = (e: PointerEvent) => {
+    at(e, "up");
+    if (e.type === "pointerup" && pressed && Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) < 10) s.tap?.(...spot(e));
+    pressed = null;
+    dirty = true;
+  };
   const leave = () => {
     s.leave?.();
     dirty = true;
@@ -171,6 +187,7 @@ export function mountStage(canvas: HTMLCanvasElement, s: StageScene, onFirst: ()
   canvas.addEventListener("pointercancel", up);
   canvas.addEventListener("pointerleave", leave);
   window.addEventListener("themechange", theme);
+  gl.domElement.addEventListener("webglcontextrestored", size);
   gsap.ticker.add(tick);
 
   return {
@@ -184,11 +201,15 @@ export function mountStage(canvas: HTMLCanvasElement, s: StageScene, onFirst: ()
       canvas.removeEventListener("pointercancel", up);
       canvas.removeEventListener("pointerleave", leave);
       window.removeEventListener("themechange", theme);
+      gl.domElement.removeEventListener("webglcontextrestored", size);
       scenes.delete(s);
       s.scene.traverse((o) => {
-        const m = o as { geometry?: { dispose(): void }; material?: { dispose(): void } };
+        // Lights hold shadow maps, instanced meshes hold buffers, materials hold textures.
+        const m = o as { geometry?: { dispose(): void }; material?: { dispose(): void }; dispose?(): void };
+        for (const t of Object.values(m.material ?? {}) as unknown[]) if (t instanceof Texture) t.dispose();
         m.geometry?.dispose();
         m.material?.dispose();
+        m.dispose?.();
       });
     },
   };

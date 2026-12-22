@@ -39,7 +39,6 @@
   --r-s: 4px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 0.8, 0.26, 1);
-  --ease-strike: cubic-bezier(0.2, 1.5, 0.4, 1);
   color-scheme: dark;
 }
 :root.light {
@@ -315,14 +314,14 @@ html.is-solid .top {
 .stage canvas {
   opacity: 0;
   touch-action: pan-y;
-  transition: opacity 0.5s;
+  transition: opacity 0.2s;
 }
 .stage[data-live="true"] canvas {
   opacity: 1;
 }
 .stage[data-live="true"] .stage__poster {
   opacity: 0;
-  transition: opacity 0.3s 0.35s;
+  transition: opacity 0.1s 0.18s;
 }
 .stage__poster {
   pointer-events: none;
@@ -1342,6 +1341,7 @@ html:not(.light) .stage__poster--light {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
   }
   .hero {

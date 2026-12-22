@@ -42,6 +42,7 @@ export function knotScene(opts: { rest: number; label: string; labelAt: number; 
     camera,
     theme: (dark) => setTint(mat, dark ? WHITE : BLACK),
     shift: opts.shift,
+    drags: true,
     fit(aspect) {
       portrait = aspect < 1.1;
       // Keep the knot whole on narrow screens; let the belt run off both edges on wide ones.
@@ -51,7 +52,7 @@ export function knotScene(opts: { rest: number; label: string; labelAt: number; 
     step(dt, time, still) {
       px = damp(px, tx, 4, dt);
       py = damp(py, ty, 4, dt);
-      pulse = damp(pulse, 0, 2.2, dt);
+      if (!still) pulse = damp(pulse, 0, 2.2, dt); // a still knot stays where it was pulled
       const want = MathUtils.clamp(opts.rest + scroll + drag + pulse, 0, 1);
       if (still) {
         tight = want;
@@ -68,7 +69,7 @@ export function knotScene(opts: { rest: number; label: string; labelAt: number; 
       opts.onTension?.(tight);
     },
     pull(amount) {
-      pulse = amount;
+      pulse = pulse === amount ? 0 : amount;
       this.changed?.();
     },
     scroll(p) {
@@ -279,6 +280,18 @@ export function forgeScene(on: { cut(i: number, leader: number): void; healed():
     on.cut(i, leader);
   };
 
+  // Which whole belt is under the pointer, if any.
+  const belt = (x: number, y2: number) => {
+    ray.setFromCamera(at.set(x, y2), camera);
+    return belts.findIndex((b) => {
+      // The belts are flat and face us, so a plane test is enough.
+      const t = -ray.ray.origin.z / ray.ray.direction.z;
+      const wx = ray.ray.origin.x + ray.ray.direction.x * t;
+      const wy = ray.ray.origin.y + ray.ray.direction.y * t;
+      return b.state === "whole" && Math.abs(wx - X[belts.indexOf(b)]) < 0.8 && wy > DECK;
+    });
+  };
+
   return {
     scene,
     camera,
@@ -366,18 +379,13 @@ export function forgeScene(on: { cut(i: number, leader: number): void; healed():
       cut(i);
       this.changed?.();
     },
-    point(x, y2, kind) {
+    point(x, y2) {
       tx = x;
-      ray.setFromCamera(at.set(x, y2), camera);
-      const hit = belts.findIndex((b) => {
-        // The belts are flat and face us, so a plane test is enough.
-        const t = -ray.ray.origin.z / ray.ray.direction.z;
-        const wx = ray.ray.origin.x + ray.ray.direction.x * t;
-        const wy = ray.ray.origin.y + ray.ray.direction.y * t;
-        return b.state === "whole" && Math.abs(wx - X[belts.indexOf(b)]) < 0.8 && wy > DECK;
-      });
-      if (kind === "down" && hit >= 0) cut(hit);
-      return hit >= 0 ? "pointer" : "";
+      return belt(x, y2) >= 0 ? "pointer" : "";
+    },
+    tap(x, y2) {
+      const hit = belt(x, y2);
+      if (hit >= 0) cut(hit);
     },
     leave() {
       tx = 0;
@@ -543,6 +551,9 @@ export function pointScene(on: { aim(i: number): void }): PointScene {
       });
       if (best >= 0) aim(best);
       return "pointer";
+    },
+    tap(x, y) {
+      this.point?.(x, y, "move");
     },
     leave() {
       tx = 0;
