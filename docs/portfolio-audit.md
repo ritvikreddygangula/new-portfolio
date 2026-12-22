@@ -124,3 +124,8 @@ Same machine, production builds, same tools.
 | Serious axe violations | 1 | 0 |
 | Layout shift | 0 | 0 |
 | Scroll | 60 fps | 60 fps on an Apple M5 GPU, also with the CPU slowed 4x. Not tested on a real phone |
+
+## Outside check
+
+Two critics who saw only screenshots scored it with the Awwwards weights: 7.35, then 7.55 after the first fixes. The defects
+from the second round were fixed afterwards and have not been scored again.

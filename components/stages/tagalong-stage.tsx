@@ -52,13 +52,13 @@ export function TagAlongStage({ children }: { children: React.ReactNode }) {
       />
       <div className="exhibit__text">{children}</div>
       <div className="exhibit__try">
-          <div className="exhibit__say">
+        <div className="exhibit__say">
           <p className="exhibit__result" role="status" aria-live={spoken ? "polite" : "off"}>
             <span className="exhibit__small">The teacher says “this”. The student hears:</span>
             “{terms[active].heard}”
           </p>
           <button type="button" className="btn btn--solid" onClick={listen}>Listen</button>
-          </div>
+        </div>
         <div className="exhibit__buttons" role="group" aria-label="Point at a term on the board">
           {terms.map((t, i) => (
             <button key={t.sign} type="button" className="btn" aria-pressed={i === active} onClick={() => press(i)}>
