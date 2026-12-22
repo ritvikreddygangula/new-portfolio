@@ -83,7 +83,7 @@ function weaveMaps() {
   return weave;
 }
 
-export const BLACK = { color: "#17181b", sheen: "#8e95a3" };
+export const BLACK = { color: "#141518", sheen: "#868d9a" };
 export const WHITE = { color: "#e9e8e2", sheen: "#ffffff" };
 
 export function cottonMaterial(tint = BLACK) {
@@ -93,7 +93,7 @@ export function cottonMaterial(tint = BLACK) {
     map: maps.tone,
     normalMap: maps.normal,
     roughness: 0.82,
-    sheen: 0.55,
+    sheen: 0.38,
     sheenRoughness: 0.45,
     sheenColor: new Color(tint.sheen),
     side: DoubleSide,
@@ -167,7 +167,7 @@ export class Belt {
     c.font = font;
     c.letterSpacing = "10px";
     c.textBaseline = "middle";
-    c.fillStyle = l.color ?? "#e0aa3e";
+    c.fillStyle = l.color ?? "#dd9a22";
     c.fillText(l.text, 20, px / 2 + 4);
     // Satin stitch: fine slanted threads, light and dark.
     c.globalCompositeOperation = "source-atop";
