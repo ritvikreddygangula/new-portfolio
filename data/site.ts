@@ -1,5 +1,5 @@
-// All visible content lives here. Roles, projects, metrics and links are copied
-// verbatim from the previous site; nothing in this file is invented.
+// All visible content lives here. Roles, projects, metrics and links are the owner's; the short
+// `line` and `proof` fields only restate what the longer entries already say.
 
 export const site = {
   name: "Ritvik Reddy Gangula",
@@ -24,50 +24,15 @@ export const nav = [
 ];
 
 export const hero = {
-  lede: {
-    before: "Software engineer building ",
-    infra: "backend systems that stay up when parts of them fail",
-    between: ", and ",
-    agents: "the AI agents that run on top of them",
-    after: ". Computer science at Arizona State, graduating May 2027.",
-  },
-  // The results the hero shows one at a time. Each points at an entry below, so the
-  // words are the same ones used in Experience and Projects.
-  results: [
-    { from: "experience", index: 0, highlight: 0 },
-    { from: "project", index: 3, highlight: 1 },
-    { from: "project", index: 2, highlight: 1 },
-    { from: "experience", index: 2, highlight: 0 },
-    { from: "experience", index: 1, highlight: 1 },
-  ] as { from: "experience" | "project"; index: number; highlight: number }[],
+  line: "I build backend systems that hold up, and AI agents that help people.",
 };
 
 export const about = {
-  statement:
-    "I'm a software engineer who likes the layer underneath the product: queues, retries, and the data paths that decide whether a system holds up.",
-  facts: [
-    { term: "School", detail: "Arizona State University" },
-    { term: "Degree", detail: "B.S. Computer Science, May 2027" },
-    { term: "GPA", detail: "4.0, Dean's List six times" },
-    { term: "Certified", detail: "AWS Cloud Practitioner", badge: true },
-    { term: "Karate", detail: "Black belt" },
-  ],
   // In the owner's words.
-  karate: {
-    title: "Karate, black belt",
-    text: "Karate taught me focus, and how important feedback is.",
-    quote: "I fear not the man who has practiced 10,000 kicks once, but I fear the man who has practiced one kick 10,000 times.",
-    by: "Bruce Lee",
-  },
-  // What I'm learning right now; update the date whenever this list changes.
-  now: {
-    updated: "Oct 2026",
-    topics: ["Evaluating LLM systems", "LLM as a judge", "RAG and ways to improve retrieval"],
-    cta: {
-      label: "Exploring the same? Ping me, happy to chat.",
-      href: "mailto:ritvikreddygangula@gmail.com?subject=Evals%20and%20RAG",
-    },
-  },
+  quote: "Karate taught me focus, and how important feedback is.",
+  bio: "I’m a karate black belt studying computer science at Arizona State, graduating May 2027, with a 4.0 GPA. Lately I’m into evaluating LLM systems and making retrieval better.",
+  hello: { label: "Same? Say hi.", href: "mailto:ritvikreddygangula@gmail.com?subject=Evals%20and%20RAG" },
+  reach: "I reach for Go, Python, C# and TypeScript, Kafka, Raft and SQL, AWS, Azure and Terraform, LangGraph, MCP and RAG.",
 };
 
 export type Experience = {
@@ -78,6 +43,8 @@ export type Experience = {
   logo?: string;
   location: string;
   period: string;
+  // The one result worth reading first.
+  proof: { value: string; label: string };
   summary: string;
   highlights: string[];
   // Wrap a result in **double asterisks** to set it in the strong ink.
@@ -103,7 +70,8 @@ export const experiences: Experience[] = [
     url: "https://gcmgrosvenor.com/",
     logo: "/logos/gcm-grosvenor.png",
     location: "Chicago, IL",
-    period: "Jun – Aug 2026",
+    period: "Jun to Aug 2026",
+    proof: { value: "560+ hours", label: "of team time saved every quarter" },
     summary:
       "A $96B AUM investment firm. I built a RAG service on Azure OpenAI and backend services for client-facing platforms.",
     highlights: ["560+ team hours saved per quarter", "730+ clients served", "1.5s median retrieval"],
@@ -120,13 +88,14 @@ export const experiences: Experience[] = [
     url: "https://www.foodforest.ai/",
     logo: "/logos/food-forest-ai.png",
     location: "Philadelphia, PA",
-    period: "May – Jul 2025",
+    period: "May to Jul 2025",
+    proof: { value: "25+ hours", label: "of manual work saved every week" },
     summary:
       "Automated data enrichment and quality validation pipelines using Python and GPT, improving dataset reliability across analytics workflows.",
     highlights: ["25+ hours saved per week", "~40% more accurate data"],
     achievements: [
       "Improved dataset accuracy by **~40%** through automated validation and consistency checks",
-      "Reduced manual data processing by **35%+** by streamlining Google Sheets–based workflows",
+      "Reduced manual data processing by **35%+** by streamlining Google Sheets-based workflows",
       "Implemented anomaly detection to identify data inconsistencies across production datasets",
       "Strengthened downstream ML and analytics reliability with preventative data checks",
     ],
@@ -136,7 +105,8 @@ export const experiences: Experience[] = [
     title: "Software Engineering Intern",
     company: "Greater Hyderabad Municipal Corporation",
     location: "Hyderabad, India",
-    period: "May – Aug 2024",
+    period: "May to Aug 2024",
+    proof: { value: "3.4 → 0.8 s", label: "to open a permit history" },
     summary:
       "Backend APIs and a fast React frontend for a civic permit portal used by 15,000+ citizens and officers.",
     highlights: ["75% faster reads", "3.4s → 0.8s render", "65% fewer search calls"],
@@ -152,7 +122,11 @@ export const experiences: Experience[] = [
 export type SceneName = "point" | "diff" | "failover" | "fan" | "chat" | "notes" | "advise" | "forecast" | "guard";
 
 export type Project = {
+  slug: string;
   title: string;
+  // One plain sentence. If it needs a second one, it is not finished.
+  line: string;
+  proof?: { value: string; label: string };
   date: string;
   description: string;
   highlights: string[];
@@ -175,7 +149,10 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "veto",
     title: "Veto",
+    line: "A firewall for AI agents. It checks every tool call before it runs.",
+    proof: { value: "4.4 ms", label: "or less for 99% of checks, on one laptop" },
     date: "December 2026",
     description:
       "A firewall for AI agent tool calls. Before a tool runs, Veto checks the call against rules you write and answers allow, ask a person, or block, with every reason.",
@@ -196,7 +173,10 @@ export const projects: Project[] = [
     sceneAlt: "Three agent tool calls reach Veto's line: a lookup runs, a 250 refund waits for approval, and a 900 refund is blocked",
   },
   {
+    slug: "tagalong",
     title: "TagAlong",
+    line: "A teacher points and says “this”. A student who can’t see the board hears what it was.",
+    proof: { value: "12 → 2 s", label: "to read new writing on the board" },
     date: "November 2026",
     description:
       "When a teacher points at the board and says \"this\", a visually impaired student hears the exact term in their earbud.",
@@ -217,7 +197,10 @@ export const projects: Project[] = [
     sceneAlt: "A board with an equation. A pointer lands on the top term while the teacher says this, and the student hears: the x plus 3 on top",
   },
   {
+    slug: "deltaledger",
     title: "DeltaLedger MCP",
+    line: "Reads SEC filings and reports what changed, with citations.",
+    proof: { value: "90%", label: "accuracy required before CI lets a change through" },
     date: "August 2026",
     description:
       "A three-agent LangGraph pipeline that turns SEC EDGAR filings into classified, cited findings, served as an MCP server and REST API on AWS.",
@@ -236,7 +219,10 @@ export const projects: Project[] = [
     sceneAlt: "Two filings side by side. Two changed passages are found: one becomes a cited finding, the unsupported one is dropped",
   },
   {
+    slug: "forge",
     title: "Forge",
+    line: "Runs jobs across many machines. When the leader dies, another takes over and no job is lost.",
+    proof: { value: "145 ms", label: "median leader failover, 0 acknowledged jobs lost" },
     date: "January 2026",
     description:
       "A distributed job orchestrator in Go with Raft-replicated coordinators, gRPC workers, and a Kafka-backed event log.",
@@ -255,7 +241,9 @@ export const projects: Project[] = [
     sim: true,
   },
   {
+    slug: "deep-research",
     title: "Deep Research Multi-Agent System",
+    line: "Splits a question into parts, researches them in parallel, and writes one sourced report.",
     date: "June 2025",
     description:
       "A full-stack AI system that decomposes topics into parallel sub-questions and synthesizes source-backed research reports using a stateful agent workflow.",
@@ -272,7 +260,9 @@ export const projects: Project[] = [
     sceneAlt: "One topic splits into three sub-questions researched in parallel, which merge into a report with source marks",
   },
   {
+    slug: "meeting-intelligence",
     title: "Meeting Intelligence Platform",
+    line: "Turns a meeting transcript into a summary and a to-do list.",
     date: "March 2026",
     description:
       "AI-powered platform for intelligent meeting transcript analysis with hierarchical NLP summarization and action item extraction.",
@@ -289,7 +279,9 @@ export const projects: Project[] = [
     sceneAlt: "A meeting transcript is cut into chunks, which become a short summary and two action items with an assignee and a date",
   },
   {
+    slug: "chatify",
     title: "Chatify",
+    line: "Real-time chat with rooms, presence and sync across devices.",
     date: "December 2024",
     description:
       "Real-time chat application with rooms, presence indicators, and multi-device conversation sync.",
@@ -307,7 +299,9 @@ export const projects: Project[] = [
     sceneAlt: "A chat window: a contact comes online, a message goes each way, a typing indicator, then the reply",
   },
   {
+    slug: "career-assistant",
     title: "AI Career Assistant",
+    line: "Career recommendations from a language model.",
     date: "May 2025",
     description: "AI-powered career assistant providing personalized guidance and recommendations.",
     highlights: ["LangChain", "Hugging Face models", "Deployed on Vercel"],
@@ -318,7 +312,9 @@ export const projects: Project[] = [
     sceneAlt: "A profile card on the left produces three recommendations on the right, the first one marked",
   },
   {
+    slug: "stock-forecasting",
     title: "Stock Price Forecasting",
+    line: "An LSTM that forecasts stock prices from past ones.",
     date: "December 2024",
     description: "LSTM-based machine learning model for accurate stock price forecasting.",
     highlights: ["LSTM model", "TensorFlow / Keras", "Time series"],
@@ -329,6 +325,8 @@ export const projects: Project[] = [
     sceneAlt: "A price line is drawn up to today, a window slides over the recent points, and a dashed forecast continues upward",
   },
 ];
+
+export const featured = ["veto", "tagalong", "forge"];
 
 export const skillCategories = [
   { title: "Languages", skills: ["Go", "Python", "Java", "C#", "TypeScript", "JavaScript", "SQL"] },
@@ -354,8 +352,9 @@ export const skillCategories = [
   },
 ];
 
+export const certified = "AWS Cloud Practitioner. Dean’s List six times.";
+
 export const contact = {
-  heading: "Get in touch",
-  intro:
-    "I'm always open to discussing new opportunities, interesting projects, or just having a chat about technology.",
+  heading: "Let’s talk.",
+  line: "About backend systems, AI agents, or your next project.",
 };
