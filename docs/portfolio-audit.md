@@ -72,3 +72,55 @@ Plain fix = what basic good practice would do, with no new technology.
 
 The signature, the honest numbers, the Veto interaction, the karate line, the light and dark themes,
 the message form, keyboard support, and zero layout shift.
+
+## What other portfolios are doing (checked 22 December 2026)
+
+Thirteen recent portfolios were opened and looked at. No claim here about popularity on X: no evidence was found.
+
+| Seen | Example | Taken or avoided |
+|---|---|---|
+| One object that changes per project, with real HTML text beside it | [Houmahani Kane](https://houmahani.com/) | Taken. Its 3D failed to load in our test browser and the text carried it, which is why every stage here has a still |
+| Work visible at once | [Mathias Adolfsson](https://mathiasadolfsson.dev/) | Taken |
+| A metaphor that carries the career facts | [Dennis Piskovatskov](https://javaee.solutions/) | Taken: the belt is a true fact and does the explaining |
+| Each project is its own world | [Guillaume Colombel](https://guillaumecolombel.fr/) | Taken, smaller: each project gets one thing you can do |
+| Black loader, then “Enter” | [Joseph Santamaria](https://joseph-san.com/), [Daiki Fujita](https://daikifujita.com/) | Avoided. Nothing here stands in front of the content |
+| Drive or walk around to find the work | [Bruno Simon](https://bruno-simon.com/) | Avoided |
+| Fake operating systems and terminals | [Evan Poliquin](https://poliqu.art/welcome) | Avoided |
+
+On readers: in a [UXfolio survey](https://blog.uxfol.io/how-hiring-managers-review-ux-portfolios/) of people hiring designers,
+65% spent under four minutes on a first look and 35% stopped when effects were heavy. That is design hiring, from a
+company that sells portfolio tools, so treat it as a hint. It is the reason nothing here blocks scrolling.
+
+## From critique to build
+
+Anthropic’s [Opus 5.6 announcement](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) claims better spatial
+awareness, 3D models, simulation and front-end work. It does not mention Three.js. The third column is what that turned into here.
+
+| Critique | Plain fix | What was built with 3D, simulation or generated type |
+|---|---|---|
+| 1, 4, 8, 26. Looks generated; the belt is a 70 px stripe | Use something true about Ritvik | A stitched cotton belt, all geometry and texture made in code. White gi, black belt, red and blue competition mats, gold thread |
+| 2, 6. The name says nothing | Real extremes of size | Archivo’s width axis is tied to the belt’s tension: pull it and the name stretches from 62% to 125% |
+| 7. “Systems that hold up” is buried | Say it second | The knot shows it. A cloth strip was simulated being tied and pulled (`scripts/bake-knot.mjs`), then saved as 24 KB of keyframes |
+| 13. Veto is a form | One picture, one line | The call’s name is sewn on the belt. Allowed runs through the gate, “ask” waits for you, blocked crumples |
+| 14. TagAlong needs a video | Let them point | A blackboard. Point at a term and read, or listen to, what the student hears |
+| 15. Forge is jargon | Show a failure | Three belts hold a tray of jobs. Cut the leader: it sags, another leads, nothing falls |
+| 16, 17, 22. Everything has equal weight | One number each | One sentence and one number per project and per role |
+| 18, 19, 20. Nine full projects, details trapped in accordions | List plus pages | Three stages, six lines, nine pages with their own links. The unused line drawings from `main` now sit on them |
+| 5. Glass island | Plain bar | Dark mode swaps the black belt for a white one |
+| 23. Next job looks empty | Lead with it | “Next” is the widest word in Experience |
+| 28. 41 skills | One line | One line, full list on demand |
+| 32, 33. Ends on nothing | End on the idea | The footer is the same knot, tight, sewn “Always practicing”. The 404 is a belt with no knot |
+
+## Result
+
+Same machine, production builds, same tools.
+
+| Measure | Before | After |
+|---|---|---|
+| Visible words, home | 1,259 | 444 |
+| Length, desktop / phone | 8.3 / 13.3 screens | 8.3 / 8.9 screens. Desktop is the same length because each project now gets a full screen |
+| Moves at rest | No | Yes, and stops off screen or with reduced motion |
+| Mobile LCP, throttled | 2.8 s | 0.6 s |
+| Serious axe violations | 1 | 0 |
+| Layout shift | 0 | 0 |
+| Scroll | 60 fps | 60 fps on an Apple M5 GPU, also with the CPU slowed 4x. Not tested on a real phone |
