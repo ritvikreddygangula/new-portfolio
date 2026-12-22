@@ -14,6 +14,11 @@ const terms = [
 export function TagAlongStage({ children }: { children: React.ReactNode }) {
   const scene = useRef<PointScene | null>(null);
   const [active, setActive] = useState(0);
+  const aimed = useRef(0);
+  const aim = (i: number) => {
+    aimed.current = i;
+    setActive(i);
+  };
 
   const listen = () => {
     if (!("speechSynthesis" in window)) return;
@@ -29,7 +34,11 @@ export function TagAlongStage({ children }: { children: React.ReactNode }) {
         name="tagalong"
         themed
         label="A blackboard with an equation. A belt points at one term, which is circled."
-        create={(lib) => (scene.current = lib.pointScene({ aim: setActive }))}
+        create={(lib) => {
+          scene.current = lib.pointScene({ aim });
+          scene.current.aim(aimed.current);
+          return scene.current;
+        }}
       />
       <div className="exhibit__text">{children}</div>
       <div className="exhibit__try">
@@ -39,7 +48,7 @@ export function TagAlongStage({ children }: { children: React.ReactNode }) {
         </p>
         <div className="exhibit__buttons" role="group" aria-label="Point at a term on the board">
           {terms.map((t, i) => (
-            <button key={t.sign} type="button" className="btn" aria-pressed={i === active} onClick={() => (scene.current ? scene.current.aim(i) : setActive(i))}>
+            <button key={t.sign} type="button" className="btn" aria-pressed={i === active} onClick={() => (scene.current ? scene.current.aim(i) : aim(i))}>
               {t.sign}
             </button>
           ))}

@@ -17,9 +17,11 @@ export type StageScene = {
   /** Pointer in -1..1 stage space, or null when it leaves. Return a CSS cursor. */
   point?(x: number, y: number, kind: "move" | "down" | "up"): string | void;
   leave?(): void;
+  /** Set by the stage. Verbs call it so a still scene is redrawn. */
+  changed?(): void;
 };
 
-export type Stage = { invalidate(): void; destroy(): void };
+export type Stage = { destroy(): void };
 
 let renderer: WebGLRenderer | null = null;
 let env: Texture | null = null;
@@ -158,6 +160,7 @@ export function mountStage(canvas: HTMLCanvasElement, s: StageScene, onFirst: ()
     s.leave?.();
     dirty = true;
   };
+  s.changed = () => (dirty = true);
   theme();
   size();
   io.observe(canvas);
@@ -171,7 +174,6 @@ export function mountStage(canvas: HTMLCanvasElement, s: StageScene, onFirst: ()
   gsap.ticker.add(tick);
 
   return {
-    invalidate: () => (dirty = true),
     destroy() {
       gsap.ticker.remove(tick);
       io.disconnect();

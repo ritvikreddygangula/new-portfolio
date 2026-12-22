@@ -69,9 +69,11 @@ export function knotScene(opts: { rest: number; label: string; labelAt: number; 
     },
     pull(amount) {
       pulse = amount;
+      this.changed?.();
     },
     scroll(p) {
       scroll = p;
+      this.changed?.();
     },
     point(x, y, kind) {
       tx = x;
@@ -194,10 +196,15 @@ export function vetoScene(calls: string[]): VetoScene {
     },
     send(c, v) {
       next = [c, v];
+      this.changed?.();
     },
     approve() {
-      verdict = "allow";
-      goal = THROUGH;
+      if (next) next[1] = "allow"; // approved while the call is still on its way in
+      else {
+        verdict = "allow";
+        goal = THROUGH;
+      }
+      this.changed?.();
     },
     point(x) {
       tx = x;
@@ -257,7 +264,9 @@ export function forgeScene(on: { cut(i: number, leader: number): void; healed():
   const mark = () => belts.forEach((b, i) => (b.mark.visible = i === leader && b.state !== "cut"));
   mark();
 
+  let frozen = true; // no clock to heal by: reduced motion, or no WebGL at all
   const cut = (i = leader) => {
+    if (frozen) belts.forEach((b) => (b.state = "whole"));
     if (belts.some((b) => b.state !== "whole")) return; // one failure at a time: two of three must hold
     const b = belts[i];
     b.state = "cut";
@@ -280,6 +289,7 @@ export function forgeScene(on: { cut(i: number, leader: number): void; healed():
       camera.lookAt(0, 0.45, 0);
     },
     step(dt, time, still) {
+      frozen = still;
       px = damp(px, tx, 3, dt);
       const down = belts.findIndex((b) => b.state === "cut");
       const lean = down < 0 ? 0 : (down - 1) * -0.075;
@@ -306,7 +316,7 @@ export function forgeScene(on: { cut(i: number, leader: number): void; healed():
       jobs.instanceMatrix.needsUpdate = true;
 
       belts.forEach((b, i) => {
-        if (b.state !== "whole") b.t += still ? 0 : dt;
+        if (b.state !== "whole") b.t = still ? 0.9 : b.t + dt;
         const ax = X[i] * Math.cos(tray.rotation.z);
         const ay = DECK + y - 0.25 + X[i] * Math.sin(tray.rotation.z);
         const sway = still ? 0 : Math.sin(time * 0.9 + i) * 0.03;
@@ -350,10 +360,12 @@ export function forgeScene(on: { cut(i: number, leader: number): void; healed():
           });
         }
       });
-      if (still) belts.forEach((b) => b.state !== "whole" && (b.t = 0));
       rig.rotation.y = px * 0.12;
     },
-    cut,
+    cut(i) {
+      cut(i);
+      this.changed?.();
+    },
     point(x, y2, kind) {
       tx = x;
       ray.setFromCamera(at.set(x, y2), camera);
@@ -514,7 +526,10 @@ export function pointScene(on: { aim(i: number): void }): PointScene {
       });
       rig.rotation.y = px * 0.07;
     },
-    aim,
+    aim(i) {
+      aim(i);
+      this.changed?.();
+    },
     point(x, y) {
       tx = x;
       ray.setFromCamera(at.set(x, y), camera);

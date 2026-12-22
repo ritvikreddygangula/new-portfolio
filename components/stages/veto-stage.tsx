@@ -14,10 +14,12 @@ export function VetoStage({ children }: { children: React.ReactNode }) {
   const scene = useRef<VetoScene | null>(null);
   const [active, setActive] = useState(0);
   const [approved, setApproved] = useState(false);
+  const sent = useRef(0);
   const now = calls[active];
 
   const send = (i: number) => {
     setActive(i);
+    sent.current = i;
     setApproved(false);
     scene.current?.send(i, calls[i].verdict);
   };
@@ -31,7 +33,12 @@ export function VetoStage({ children }: { children: React.ReactNode }) {
       <Stage<VetoScene>
         name="veto"
         label="A belt embroidered with a tool call runs up to a white gate. Allowed calls pass, others are stopped."
-        create={(lib) => (scene.current = lib.vetoScene(calls.map((c) => c.call)))}
+        create={(lib) => {
+          scene.current = lib.vetoScene(calls.map((c) => c.call));
+          // A button may have been pressed before the scene arrived.
+          if (sent.current) scene.current.send(sent.current, calls[sent.current].verdict);
+          return scene.current;
+        }}
       />
       <div className="exhibit__text">{children}</div>
       <div className="exhibit__try">
@@ -42,8 +49,8 @@ export function VetoStage({ children }: { children: React.ReactNode }) {
               {c.label}
             </button>
           ))}
-          {now.verdict === "ask" && !approved && (
-            <button type="button" className="btn btn--solid" onClick={approve}>Approve it</button>
+          {now.verdict === "ask" && (
+            <button type="button" className="btn btn--solid" aria-disabled={approved} onClick={approve}>{approved ? "Approved" : "Approve it"}</button>
           )}
         </div>
         <p className="exhibit__note">Example rules. Nothing is really refunded.</p>

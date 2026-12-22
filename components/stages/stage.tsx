@@ -70,7 +70,7 @@ export function Stage<S extends StageScene>({
     <picture className={`stage__poster ${extra}`}>
       <source media="(max-width: 760px)" srcSet={`/stage/${name}-${tone}-tall.webp`} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/stage/${name}-${tone}-wide.webp`} alt="" loading={eager && tone === "light" ? "eager" : "lazy"} fetchPriority={eager && tone === "light" ? "high" : undefined} decoding="async" />
+      <img src={`/stage/${name}-${tone}-wide.webp`} alt="" width={1440} height={900} loading={eager && tone === "light" ? "eager" : "lazy"} fetchPriority={eager && tone === "light" ? "high" : undefined} decoding="async" />
     </picture>
   );
 
