@@ -1,30 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
-import { Martian_Mono, Mrs_Saint_Delafield } from "next/font/google";
+import { Archivo, Mrs_Saint_Delafield } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Motion } from "@/components/motion";
 import { site } from "@/data/site";
 import "./globals.css";
 
-// Boska is the display voice, Supreme the reading text, Martian Mono only data; the script is only the signature.
-const boska = localFont({
-  src: [
-    { path: "./fonts/boska-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/boska-400-italic.woff2", weight: "400", style: "italic" },
-  ],
-  variable: "--font-boska",
-  display: "swap",
-});
-const supreme = localFont({
-  src: [
-    { path: "./fonts/supreme-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/supreme-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-  variable: "--font-supreme",
-  display: "swap",
-});
-const mono = Martian_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-martian", display: "swap", preload: false });
+// One family, pulled: Archivo's width axis runs from 62% to 125%, so type can go slack or taut like the belt.
+// The script is only the signature.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const sign = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", variable: "--font-sign", display: "swap" });
 
 export const metadata: Metadata = {
@@ -65,14 +50,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#1c1a17" },
-    { media: "(prefers-color-scheme: light)", color: "#f3efe4" },
+    { media: "(prefers-color-scheme: dark)", color: "#131417" },
+    { media: "(prefers-color-scheme: light)", color: "#ecedec" },
   ],
 };
 
-// Runs before first paint. Uses the editorial light theme unless a visitor saved dark mode, and turns on hidden-until-revealed styles only
-// when JavaScript and motion are both available. If the bundle never arrives, content shows anyway.
-const flags = `(function(){var d=document.documentElement;var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark')d.classList.add('light');d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('ready'))d.classList.remove('motion')},3500)}})()`;
+// Runs before first paint. Light (black belt) unless a visitor saved dark (white belt).
+const flags = `(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark')d.classList.add('light');d.classList.add('js')})()`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -87,7 +71,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${boska.variable} ${supreme.variable} ${mono.variable} ${sign.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} ${sign.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: flags }} />
       </head>
@@ -99,6 +83,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        <Footer />
+        <div className="wipe" aria-hidden="true" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
