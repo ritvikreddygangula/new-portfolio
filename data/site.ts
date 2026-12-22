@@ -144,7 +144,7 @@ export type Project = {
   // A small looping picture of what the project does.
   scene: SceneName;
   sceneAlt: string;
-  // The description only repeats the line, so the page shows its points alone.
+  // The description only repeats the line, so the page leaves it out.
   short?: boolean;
   // A playable model of the system sits in the detail view.
   sim?: boolean;
@@ -293,10 +293,9 @@ export const projects: Project[] = [
     highlights: ["Real-time rooms", "JWT + Redis rate limits", "Dockerized"],
     technologies: ["Node.js", "Express", "Socket.IO", "React", "MongoDB", "Docker", "JWT", "Redis"],
     achievements: [
-      "Real-time rooms & presence indicators",
-      "MongoDB persistence & multi-device sync",
-      "JWT auth & Redis-backed rate limiting",
-      "Dockerized full-stack deployment",
+      "Each message is saved to MongoDB first, then pushed to the other person if they are online",
+      "The server checks who you are before it opens a socket",
+      "Images are uploaded to Cloudinary, and the message keeps only the link",
     ],
     github: "https://github.com/ritvikreddygangula/chatify",
     demo: "https://chatify-0eq1n.sevalla.app/login",

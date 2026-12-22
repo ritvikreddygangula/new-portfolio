@@ -70,21 +70,17 @@ export default async function ProjectPage({ params }: Props) {
 
       <div className="wrap case__body">
         <ul className="case__marks" aria-label="In short">
-          {(p.short ? p.achievements : p.highlights).map((h) => <li key={h}>{h}</li>)}
+          {p.highlights.map((h) => <li key={h}>{h}</li>)}
         </ul>
         <div className="case__text">
-          {!p.short && (
-            <>
-              <p className="case__lead">{p.description}</p>
-              <h2>How it works</h2>
-              <ul className="detail">{first.map((a) => <li key={a}>{a}</li>)}</ul>
-              {rest.length > 0 && (
-                <details className="project-notes">
-                  <summary>More detail <i className="entry__plus" aria-hidden="true" /></summary>
-                  <ul className="detail">{rest.map((a) => <li key={a}>{a}</li>)}</ul>
-                </details>
-              )}
-            </>
+          {!p.short && <p className="case__lead">{p.description}</p>}
+          <h2>How it works</h2>
+          <ul className="detail">{first.map((a) => <li key={a}>{a}</li>)}</ul>
+          {rest.length > 0 && (
+            <details className="project-notes">
+              <summary>More detail <i className="entry__plus" aria-hidden="true" /></summary>
+              <ul className="detail">{rest.map((a) => <li key={a}>{a}</li>)}</ul>
+            </details>
           )}
           <p className="stack">{p.technologies.join(", ")}. {p.date}.</p>
         </div>
@@ -106,7 +102,8 @@ export default async function ProjectPage({ params }: Props) {
       {p.sim && <div className="wrap"><Sim /></div>}
 
       <nav className="wrap case__next" aria-label="Projects">
-        <Link className="taut" href={`/work/${next.slug}`}><span>Next project</span> {next.title}</Link>
+        {/* A long title has no room to stretch, so it is underlined instead. */}
+        <Link className={`case__big ${next.title.length > 20 ? "draw" : "taut"}`} href={`/work/${next.slug}`}><span>Next project</span> {next.title}</Link>
         <Link className="link" href="/#projects">All work</Link>
       </nav>
     </article>
