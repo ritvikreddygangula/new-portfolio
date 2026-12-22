@@ -1,3 +1,4 @@
+import { KnotUndone } from "@/components/stages/knot-stage";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,15 +9,11 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <section className="lost" aria-labelledby="lost-title">
-      <div className="lost__in">
-        <p className="lost__code">404</p>
-        <h1 id="lost-title" className="lost__title">
-          Nothing <em>here.</em>
-        </h1>
-        <p className="lost__text">Nothing lives at this address. Everything I have made is one page away.</p>
-        <a className="btn btn--solid" href="/">
-          <span>Back to the first page</span>
-        </a>
+      <KnotUndone />
+      <div className="wrap lost__text">
+        <h1 id="lost-title" className="title title--big">This one came undone.</h1>
+        <p>There is no page at this address.</p>
+        <a className="btn btn--solid" href="/">Back to the start</a>
       </div>
     </section>
   );
