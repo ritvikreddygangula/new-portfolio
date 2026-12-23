@@ -19,7 +19,6 @@ const places = [
   "deep-research",
   "meeting-intelligence",
   "chatify",
-  "career-assistant",
   "stock-forecasting",
 ].map((s) => [s, `/work/${s}`]);
 const stops = [
@@ -48,7 +47,7 @@ await Promise.all(
       await page.addInitScript((t) => localStorage.setItem("theme", t), time === "night" ? "dark" : "light");
       await page.goto(base + path);
       await page.waitForSelector('.town[data-live="ready"]', { timeout: 20000 });
-      await page.addStyleTag({ content: "main,.pins,.top,.rail,.town__still{visibility:hidden!important}" });
+      await page.addStyleTag({ content: ".pins{display:none!important}main,.top,.rail,.town__still{visibility:hidden!important}" });
       await page.waitForTimeout(name.includes("harbour") ? 5000 : 3000);
       const png = join(tmp, `${name.replace("/", "-")}.png`);
       await page.screenshot({ path: png });
