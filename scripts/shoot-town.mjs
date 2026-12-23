@@ -11,16 +11,10 @@ const base = process.argv[2] ?? "http://127.0.0.1:4400";
 const tmp = join(tmpdir(), `town-stills-${process.pid}`);
 mkdirSync(tmp, { recursive: true });
 for (const time of ["day", "night"]) mkdirSync(`public/town/${time}`, { recursive: true });
-const places = [
-  "veto",
-  "tagalong",
-  "deltaledger",
-  "forge",
-  "deep-research",
-  "meeting-intelligence",
-  "chatify",
-  "stock-forecasting",
-].map((s) => [s, `/work/${s}`]);
+const places = ["veto", "tagalong", "deltaledger", "forge", "deep-research", "meeting-intelligence", "chatify", "stock-forecasting"].map((s) => [
+  s,
+  `/work/${s}`,
+]);
 const stops = [
   ["town", "/"],
   ["rooftops", "/#more"],
@@ -35,15 +29,18 @@ const jobs = [...stops, ...places]
   .filter(([n]) => !only.length || only.includes(n))
   .flatMap(([n, path]) =>
     ["day", "night"].flatMap((time) => [
-      [`${time}/${n}`, path, 1600, 1000, time],
-      [`${time}/${n}-phone`, path, 780, 1688, time],
+      [`${time}/${n}`, path, 2106, 1300, time],
+      [`${time}/${n}-phone`, path, 880, 1174, time],
     ]),
   );
 await Promise.all(
   [0, 1, 2, 3].map(async () => {
     for (let job; (job = jobs.shift());) {
       const [name, path, width, height, time] = job;
-      const page = await browser.newPage({ viewport: { width, height }, colorScheme: "light" });
+      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: width < 900 ? 1.25 : 1, colorScheme: "light" });
+      // Half as much town again around the edges, so one still can be cropped to any window.
+      if (width > 900)
+        await page.addInitScript(() => addEventListener("DOMContentLoaded", () => document.documentElement.setAttribute("data-bleed", "1.5")));
       await page.addInitScript((t) => localStorage.setItem("theme", t), time === "night" ? "dark" : "light");
       await page.goto(base + path);
       await page.waitForSelector('.town[data-live="ready"]', { timeout: 20000 });
@@ -52,6 +49,24 @@ await Promise.all(
       const png = join(tmp, `${name.replace("/", "-")}.png`);
       await page.screenshot({ path: png });
       execFileSync("cwebp", ["-quiet", "-q", width > 1000 ? "74" : "66", "-m", "6", png, "-o", `public/town/${name}.webp`]);
+      // The map and the tiles show a closer crop of the day pictures.
+      if (time === "day" && width > 900)
+        execFileSync("cwebp", [
+          "-quiet",
+          "-q",
+          "78",
+          "-crop",
+          "863",
+          "340",
+          "1054",
+          "620",
+          "-resize",
+          "720",
+          "0",
+          png,
+          "-o",
+          `public/town/${name}-thumb.webp`,
+        ]);
       await page.close();
     }
   }),

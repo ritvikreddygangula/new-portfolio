@@ -179,13 +179,16 @@ export function createScene(
     set: false,
   };
 
+  const bleed = Number(document.documentElement.dataset.bleed) || 1;
   function framed(name: string): Cam {
     const v: View = VIEWS[name] ?? VIEWS.town;
     const wide = name === "town" || name === "rooftops" || name === "harbour";
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     // Step back on a narrow window, and on a low one so the top sign clears the menu.
-    const low = name === "town" ? Math.max(1, Math.min(1.3, 800 / canvas.clientHeight)) : 1;
-    const k = phone ? (wide ? 1.95 : 2.1) : Math.max(1, 1.62 / aspect) * low;
+    // The still picture in globals.css (.town__still) is sized by this same rule, so the two line up exactly.
+    const high = canvas.clientHeight;
+    const low = name === "town" ? high / Math.max(high / 1.3, Math.min(high, 2 * high - 800)) : 1;
+    const k = phone ? (wide ? 1.95 : 2.1) : Math.max(1.62 / aspect, low);
     return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.195 : 0.27 };
   }
   function wanted(): Cam {
@@ -227,7 +230,9 @@ export function createScene(
     cam.position.set(c.x + Math.sin(a) * Math.cos(e) * c.d, c.y + Math.sin(e) * c.d, c.z + Math.cos(a) * Math.cos(e) * c.d);
     cam.lookAt(c.x, c.y, c.z);
     // The subject sits beside the card on a wide screen, above it on a phone, and below the name on the first screen.
-    cam.setViewOffset(W, Hh, phone ? 0 : -W * 0.16, phone ? Hh * c.up : 0, W, Hh);
+    if (phone) cam.setViewOffset(W, Hh, 0, Hh * c.up, W, Hh);
+    // Stills are taken with extra town around the edges, so one picture suits every window shape.
+    else cam.setViewOffset(W / bleed, Hh / bleed, W * (0.5 / bleed - 0.66), Hh * (0.5 / bleed - 0.5), W, Hh);
     air.near = c.d + 2;
     air.far = c.d + 58;
     cam.updateMatrixWorld();

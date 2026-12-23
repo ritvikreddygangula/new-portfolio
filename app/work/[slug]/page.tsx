@@ -91,7 +91,7 @@ export default async function Project({ params }: Props) {
           {p.technologies.join(", ")}. {p.date}.
         </p>
         <Link className="onward" href={`/work/${next.slug}`}>
-          <Image src={`/town/day/${next.slug}.webp`} alt="" width={420} height={262} sizes="180px" />
+          <Image src={`/town/day/${next.slug}-thumb.webp`} alt="" width={420} height={247} sizes="180px" />
           <span>
             Next door
             <b>{next.title}</b>

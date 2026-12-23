@@ -27,7 +27,7 @@ let lastPlace = 0;
 let boatOpened: HTMLDetailsElement | null = null;
 
 /** Opens a job in the list and marks it, so the list answers when its boat is clicked. */
-function openJob(i: string) {
+export function openJob(i: string) {
   const row = document.querySelector<HTMLElement>(`[data-boat="${i}"]`);
   const more = row?.querySelector("details");
   // One boat, one open job. Jobs the visitor opened by hand are left alone.
@@ -273,6 +273,7 @@ export function Town() {
           <div
             key={time}
             className={`town__still town__still--${time}`}
+            data-still={still}
             style={{ "--wide": `url(/town/${time}/${still}.webp)`, "--tall": `url(/town/${time}/${still}-phone.webp)` } as React.CSSProperties}
           />
         ))}

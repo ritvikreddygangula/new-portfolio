@@ -115,7 +115,26 @@ main:focus,
   height: 100%;
 }
 .town__still {
-  background: var(--wide) center / cover no-repeat;
+  /* Sized and placed by the same rule the camera uses (framed() in lib/town/scene.ts): the live town must land
+     exactly on top of this picture, or the hand-over shows two towns at once. */
+  --tall-enough: 100dvh;
+  background: var(--wide) 66% 50% / auto calc(1.5 * min(100vw / 1.62, var(--tall-enough))) no-repeat;
+  transition: opacity 0.5s var(--ease);
+}
+.town__still[data-still="town"] {
+  --tall-enough: max(100dvh / 1.3, min(100dvh, 200dvh - 800px));
+}
+.waiting .town__still {
+  opacity: 0;
+}
+/* Shapes the picture does not reach: wait for the live town instead. Without one, fill the window. */
+@media (min-aspect-ratio: 243/100), (max-aspect-ratio: 23/20) {
+  .town:not([data-live="none"]) .town__still {
+    visibility: hidden;
+  }
+  .town[data-live="none"] .town__still {
+    background-size: cover;
+  }
 }
 html.light .town__still--night,
 html:not(.light) .town__still--day {
@@ -694,17 +713,13 @@ html:not(.light) .pin__in {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 78% 50%;
-  transform-origin: 63% 50%;
-  scale: 1.45;
   transition: scale 0.8s var(--ease);
 }
 .tile:hover .tile__pic img {
-  scale: 1.6;
+  scale: 1.09;
 }
-.tile__pic--whole img,
-.tile:hover .tile__pic--whole img {
-  scale: 1.05;
+.tile__pic--whole img {
+  object-position: 100% 50%;
 }
 .tile b {
   display: block;
@@ -1334,8 +1349,9 @@ summary::-webkit-details-marker {
 
 /* ---- phones and small tablets: the picture on top, the card under the thumb */
 @media (max-width: 899px) and (orientation: portrait) {
-  .town__still {
-    background-image: var(--tall);
+  .town .town__still.town__still {
+    visibility: visible;
+    background: var(--tall) 50% 0 / auto 100% no-repeat;
   }
   .bar {
     position: fixed;
