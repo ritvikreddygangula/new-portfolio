@@ -34,7 +34,6 @@ export const VIEWS: Record<string, View> = {
   "deep-research": { t: [-7.6, 10.2, -7.6], d: 31, az: 40, el: 24 },
   "meeting-intelligence": { t: [1.8, 5.6, -4.6], d: 20, az: 28, el: 21 },
   chatify: { t: [6.6, 6, -5.4], d: 25, az: 82, el: 17 },
-  "career-assistant": { t: [-5.1, 3.5, 6], d: 17, az: 17, el: 25 },
   "stock-forecasting": { t: [10.3, 1.6, 10.3], d: 25, az: 45, el: 26 },
   rooftops: { t: [0.5, 5, -1], d: 74, az: 52, el: 34 },
   harbour: { t: [16, 1.2, 1.6], d: 43, az: 66, el: 17 },
@@ -71,10 +70,6 @@ export const PICK: Record<string, [number[], number[]]> = {
   chatify: [
     [6.4, 5, -5.4],
     [1.7, 6.6, 7],
-  ],
-  "career-assistant": [
-    [-5.2, 3.8, 5.8],
-    [5, 2.6, 2],
   ],
   "stock-forecasting": [
     [10.2, 1.9, 10.3],

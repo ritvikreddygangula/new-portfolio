@@ -77,7 +77,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   );
   cart.castShadow = true;
   // The verdict, stamped over the cart: a tick, a cross or a question.
-  const INKS = { yes: "#2f8f5b", no: "#c2391f", ask: "#d98a12", back: "#c2391f" };
+  const INKS = { yes: "#2f8f5b", no: "#c2391f", ask: "#d98a12" };
   const seal = (name: keyof typeof INKS) =>
     picture(192, 192, (c) => {
       c.fillStyle = "#fffaf0";
@@ -94,16 +94,6 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       c.beginPath();
       if (name === "yes") [c.moveTo(58, 100), c.lineTo(86, 128), c.lineTo(136, 68)];
       else if (name === "no") [c.moveTo(66, 66), c.lineTo(126, 126), c.moveTo(126, 66), c.lineTo(66, 126)];
-      else if (name === "back")
-        [
-          c.arc(100, 106, 32, -Math.PI / 2, Math.PI / 2),
-          c.lineTo(66, 138),
-          c.moveTo(100, 74),
-          c.lineTo(58, 74),
-          c.moveTo(76, 54),
-          c.lineTo(56, 74),
-          c.lineTo(76, 94),
-        ];
       else {
         c.font = "bold 128px Georgia, serif";
         c.textAlign = "center";
@@ -435,14 +425,6 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   // ---- Chatify
   const line = wire();
 
-  // ---- Sidekick: a piece of work, and the verdict that hangs over it
-  const verdicts = (["back", "yes"] as const).map((name) => {
-    const m = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: seal(name), toneMapped: false })), 0, -9, 0);
-    m.scale.setScalar(0.5);
-    return m;
-  });
-  const work = parts.work;
-
   // ---- Stock Picker
   const STALLS = [
     [8.6, 11.1],
@@ -585,18 +567,6 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
         const k = reduced ? 0.3 + i * 0.4 : ease(clamp(((t * 0.16 + i * 0.5) % 1) / 0.8));
         line.getPoint(i ? 1 - k : k, parts[`note${i}`].position);
       });
-
-      // Sidekick: sent back once in red, then passed in green.
-      const s = reduced ? 0.95 : (t * 0.15) % 1;
-      const x =
-        s < 0.2 ? ease(s / 0.2) : s < 0.36 ? 1 : s < 0.52 ? 1 - ease((s - 0.36) / 0.16) : s < 0.62 ? 0 : s < 0.8 ? ease((s - 0.62) / 0.18) : 1;
-      work.position.set(-5.75 + x * 1.1, H[1] + 0.58, 6.85);
-      const good = s > 0.8;
-      // Only up close: from afar the stamp is a red dot with no meaning.
-      const close = at === "career-assistant";
-      verdicts[0].visible = close && s > 0.2 && s < 0.5;
-      verdicts[1].visible = close && good;
-      for (const m of verdicts) m.position.set(work.position.x, H[1] + 1.46, 6.85);
 
       const f = reduced ? 2.9 : (t * 0.4) % 5;
       const i = Math.min(2, Math.floor(f));

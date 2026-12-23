@@ -32,7 +32,7 @@ export const about = {
   statement: "I like the layer underneath the product: queues, retries, and the data paths that decide whether a system holds up.",
   facts: [
     { term: "School", detail: "Arizona State, B.S. Computer Science" },
-    { term: "GPA", detail: "4.0, Dean’s List six times" },
+    { term: "GPA", detail: "4.0, Dean’s List seven times" },
     { term: "Certified", detail: "AWS Cloud Practitioner" },
   ],
   // What the picture says about him that the words do not.
@@ -187,7 +187,7 @@ export const projects: Project[] = [
       'Speech recognition picks up "this", "that", "these" and "those"; the pointed term is spoken from the left or right, depending on where it is on the board',
       "One camera device at the front; every student listens on their own phone, and each phrase is voiced once on the server and shared",
     ],
-    github: "https://github.com/Chinmay1545/TagAlong",
+    github: "https://github.com/ritvikreddygangula/TagAlong",
     video: "https://www.youtube.com/watch?v=FgkwKn3QVdE",
     youtube: { id: "FgkwKn3QVdE", poster: "/videos/tagalong.jpg" },
   },
@@ -285,22 +285,6 @@ export const projects: Project[] = [
     ],
     github: "https://github.com/ritvikreddygangula/chatify",
     demo: "https://chatify-0eq1n.sevalla.app/login",
-  },
-  {
-    slug: "career-assistant",
-    title: "Sidekick",
-    place: "The workshops",
-    scene: "One bench does the work. The other sends it back until it is right.",
-    line: "An AI assistant that checks its own work before it answers.",
-    date: "May 2025",
-    description: "An AI assistant that takes a task and a definition of done, then works until a second model says it is met.",
-    technologies: ["Python", "LangGraph", "LangChain", "OpenAI API", "Playwright", "Gradio"],
-    achievements: [
-      "You give it a task and say what done looks like",
-      "One model does the work: it can search, open web pages, edit files and run Python",
-      "A second model checks the answer, and sends it back with feedback if it falls short",
-    ],
-    github: "https://github.com/ritvikreddygangula/ai-career-assistant",
   },
   {
     slug: "stock-forecasting",

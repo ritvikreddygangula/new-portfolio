@@ -386,7 +386,7 @@ export function buildTown(): Town {
       q.box(0.08, 0.035, 0.2, i ? C.dark : C.teal, { y: -0.27, r: 0, grad: 0 });
     });
 
-  // ---- Sidekick: two workshops passing one piece of work back and forth
+  // ---- a pair of workshops, with someone at each door
   k.at(-5.2, H[1], 5.7, 0, () => {
     for (const [x, c] of [
       [-1.55, C.sage],
@@ -401,22 +401,7 @@ export function buildTown(): Town {
         k.at(0, 1.75, 0, 0, () => k.gable(1.7, 1.6, 0.52, C.clay, { wall: c }));
         k.at(0.85, 0, 0, Math.PI / 2, () => k.win(0, 0.6, 0.01, { shut: C.pine }));
       });
-    k.box(1.7, 0.08, 0.5, C.wood, { y: 0.5, z: 1.15 });
-    for (const x of [-0.5, 0.5]) k.box(0.08, 0.5, 0.4, C.dark, { x, z: 1.15 });
   });
-  dyn(
-    "work",
-    (q) => {
-      // a draft: a sheet of writing on a small stand
-      q.box(0.42, 0.54, 0.04, C.white, { y: 0.04, r: 0.01, grad: 0 });
-      q.box(0.24, 0.045, 0.02, C.teal, { y: 0.47, z: 0.025, x: -0.05, r: 0, grad: 0 });
-      for (let i = 0; i < 4; i++)
-        q.box(i === 3 ? 0.2 : 0.32, 0.028, 0.02, "#b9a98a", { y: 0.38 - i * 0.075, z: 0.025, x: i === 3 ? -0.06 : 0, r: 0, grad: 0 });
-      q.box(0.3, 0.04, 0.18, C.wood, { r: 0.01 });
-    },
-    [-5.2, H[1] + 0.58, 6.0],
-  );
-
   // ---- Stock Picker: a market of three stalls on the corner square
   (
     [

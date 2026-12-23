@@ -39,7 +39,7 @@ export default function Home() {
             </a>
           </div>
           <p className="hello__key">Each building is a project. Each boat is a job.</p>
-          <MapLink className="hello__all">See all nine projects</MapLink>
+          <MapLink className="hello__all">See all eight projects</MapLink>
         </div>
       </section>
 
@@ -64,13 +64,13 @@ export default function Home() {
 
       <section id="more" tabIndex={-1} className="stop" data-view="rooftops" aria-labelledby="t-more">
         <div className="card card--wide">
-          <h2 id="t-more">Six more doors</h2>
+          <h2 id="t-more">Five more doors</h2>
           <ul className="doors">
             {others.map((p) => (
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile">
                   <span className="tile__pic">
-                    <Image src={`/town/day/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 220px" />
+                    <Image src={`/town/day/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 90vw, 280px" />
                   </span>
                   <b>{p.title}</b>
                   <i>{p.line}</i>

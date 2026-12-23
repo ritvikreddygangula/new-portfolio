@@ -691,9 +691,19 @@ html:not(.light) .pin__in {
 }
 .doors {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 18px 14px;
   margin-top: 1.4rem;
+}
+/* Five tiles: two wide ones above three, so no gap is left at the end. */
+.doors > li {
+  grid-column: span 2;
+}
+.doors > li:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.doors > li:nth-child(-n + 2) .tile__pic {
+  aspect-ratio: 1.7;
 }
 
 /* ---- jobs */
@@ -1078,6 +1088,15 @@ summary::-webkit-details-marker {
   grid-template-columns: repeat(5, 1fr);
   gap: 20px 16px;
 }
+@media (min-width: 900px) {
+  /* The whole town takes two places, which fills the last row. */
+  .map__grid > li:first-child {
+    grid-column: span 2;
+  }
+  .map__grid > li:first-child .tile__pic {
+    aspect-ratio: 2.71;
+  }
+}
 .map__foot {
   display: flex;
   flex-wrap: wrap;
@@ -1346,6 +1365,18 @@ summary::-webkit-details-marker {
   .doors {
     grid-template-columns: repeat(2, 1fr);
   }
+  .doors > li:nth-child(n) {
+    grid-column: auto;
+  }
+  .doors > li:first-child {
+    grid-column: 1 / -1;
+  }
+  .doors > li:first-child .tile__pic {
+    aspect-ratio: 2.4;
+  }
+  .doors > li:nth-child(2) .tile__pic {
+    aspect-ratio: 1.3;
+  }
   .map__grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 14px 10px;
@@ -1416,7 +1447,6 @@ summary::-webkit-details-marker {
     padding: 18px;
   }
   .doors {
-    grid-template-columns: repeat(3, 1fr);
     gap: 12px 10px;
   }
 }

@@ -16,7 +16,6 @@ where they like. Each building acts out what its project does, so the point land
 | Observatory | Deep Research | One question goes out to three telescopes and comes back as one answer. |
 | Round table | Meeting Intelligence | Pages of talk leave as one short stack. |
 | Two towers | Chatify | Notes travel a line between two people. |
-| Workshops | Sidekick | One bench works, the other sends it back until it is right. |
 | Market | Stock Picker | Three stalls are looked over and one gets the flag. |
 | Harbour, house, lighthouse | Experience, About, Contact | The next job is still sailing in. |
 
