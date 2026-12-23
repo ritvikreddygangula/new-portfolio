@@ -10,6 +10,7 @@ where they like. Each building acts out what its project does, so the point land
 | Place | Project | What happens there |
 | --- | --- | --- |
 | Gatehouse | Veto | Carts arrive. The gate lets one through, holds one for you, and turns one away. |
+| Print shop | Stencil | A new picture needs its stencil cut once, by a person. After that the roller prints it alone. |
 | Schoolroom | TagAlong | The roof lifts off. The teacher points at a term and the student hears its name. |
 | Foundry | Forge | One tower is lit and hands out work. Put it out and the next one lights. |
 | Archive | DeltaLedger | Two filings lie open and the changes between them are marked. |
@@ -30,7 +31,9 @@ where they like. Each building acts out what its project does, so the point land
 - **Search:** Command K (or Control K) opens the map ready to type. It finds projects, jobs, skills and links.
 - **Things you can press look it:** the project buttons have a raised edge and wiggle briefly when they come into
   view, until one has been tried. Reduced motion turns the wiggle off.
-- **The code is one press away:** every project links to GitHub before anyone has to step inside.
+- **The real thing is one press away:** every project links to GitHub, and to its live site if it has one, before
+  anyone has to step inside.
+- **Night first:** the town opens at night. A visitor who turns it to day gets day from then on.
 - **A way out:** “Back to the town”, Escape and the signature all lead home.
 
 ## Look
