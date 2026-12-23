@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Goal } from "./scene";
 import { Kit, C } from "./kit";
 import { H, wire } from "./plan";
+import { makeShop } from "./shop";
 
 type Ctx = { S: THREE.Scene; parts: Record<string, THREE.Group>; reduced: boolean; say: (name: string, text: string) => void; stale: () => void };
 type Tween = { t: number; len: number; fn: (k: number) => void; done?: () => void; tag: string };
@@ -182,6 +183,9 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       },
     );
   };
+
+  // ---- Stencil: the print shop
+  const shop = makeShop({ add, model, tween, stop, say, stale, reduced });
 
   // ---- TagAlong: the board, a pointer, and a voice in the student's ear
   const TERMS: Record<string, { x: number; y: number; w: number; h: number; hears: string }> = {
@@ -452,6 +456,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     beam: () => beam,
     run(name: string, value: string) {
       if (name === "veto") veto(value);
+      else if (name === "stencil") shop.print(value);
       else if (name === "tagalong") point(value);
       else if (name === "forge") cut();
       else if (name === "boat") hail(Number(value));
@@ -469,6 +474,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       }
       away = at === "veto" ? 0 : away + dt;
       if (judged && away > 1) rest();
+      shop.frame(dt, at === "stencil");
       const toward = (a: number, b: number, rate: number) => (reduced ? b : a + (b - a) * (1 - Math.exp(-dt * rate)));
 
       // Roofs lift off the rooms that are being visited.

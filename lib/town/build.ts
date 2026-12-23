@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Kit, C, rng, type Packed } from "./kit";
 import { E, H, wire } from "./plan";
+import { DESK, EASEL, SHOP } from "./shop";
 
 export type Part = Packed & { at: number[] };
 export type Town = Record<string, Part>;
@@ -231,6 +232,66 @@ export function buildTown(): Town {
     },
     [-7.6, H[0], 9.9],
   );
+
+  // ---- Stencil: a print shop with a saw-tooth roof, open to the quay
+  k.at(SHOP[0], SHOP[1], SHOP[2], 0, () => {
+    const wall = "#4a7391";
+    k.box(3.5, 0.1, 1.9, "#dcb98b", { r: 0.01 });
+    k.box(3.5, 2.85, 0.16, wall, { z: -0.87 });
+    // lit from within after dark, so the shape cut in the stencil glows
+    k.box(3.3, 1.9, 0.02, "#f2cf96", { z: -0.78, y: 0.1, r: 0, to: "glass", grad: 0 });
+    for (const s of [-1, 1]) {
+      k.box(0.16, 2.85, 1.9, wall, { x: s * 1.67 });
+      k.box(0.34, 2.85, 0.2, wall, { x: s * 1.58, z: 0.87 });
+      k.box(0.42, 0.14, 0.28, C.lime, { x: s * 1.58, z: 0.87 });
+    }
+    k.box(3.5, 0.98, 0.2, wall, { y: 1.9, z: 0.87 });
+    k.box(2.86, 0.1, 0.28, C.lime, { y: 1.84, z: 0.87 });
+    k.box(3.66, 0.12, 2.1, C.lime, { y: 2.84 });
+    k.at(1.75, 0, 0, Math.PI / 2, () => k.win(0, 0.85, 0.005, { h: 0.85, w: 0.5, shut: C.clay }));
+    k.at(-1.75, 0, 0, -Math.PI / 2, () => k.win(0, 0.85, 0.005, { h: 0.85, w: 0.5, shut: C.clay }));
+    // shelves of paper and pots of ink inside
+    for (const y of [0.75, 1.25]) {
+      k.box(2.7, 0.05, 0.3, C.wood, { y, z: -0.6 });
+      for (let i = 0; i < 8; i++)
+        if ((i + (y > 1 ? 1 : 0)) % 3)
+          k.cyl(0.08, 0.08, 0.19, [C.clay, C.blue, C.ochre, C.pine][i % 4], { x: -1.15 + i * 0.33, y: y + 0.05, z: -0.58, seg: 12 });
+        else k.box(0.26, 0.12, 0.22, C.white, { x: -1.15 + i * 0.33, y: y + 0.05, z: -0.58, r: 0 });
+    }
+    // two teeth of roof, each with a tall north light
+    for (const x of [-1.75, 0]) {
+      const s = new THREE.Shape();
+      s.moveTo(0, 0);
+      s.lineTo(1.75, 0);
+      s.lineTo(0, 0.78);
+      s.closePath();
+      const g = new THREE.ExtrudeGeometry(s, { depth: 1.84, bevelEnabled: false });
+      g.translate(x, 2.95, -0.92);
+      k.put(g, wall, { grad: 0 });
+      k.slope(2.1, Math.hypot(1.75, 0.78) + 0.1, Math.atan2(0.78, 1.75), C.clay, { x: x - 0.02, y: 3.76, ry: Math.PI / 2 });
+      k.box(0.03, 0.56, 1.6, "#cfe3df", { x: x - 0.015, y: 3.04, r: 0, to: "glass", grad: 0 });
+      for (let i = 0; i < 4; i++) k.box(0.05, 0.6, 0.05, C.lime, { x: x - 0.02, y: 3.02, z: -0.78 + i * 0.52, r: 0 });
+    }
+    // the line the prints hang from
+    for (const s of [-1, 1]) k.box(0.05, 0.05, 0.3, C.dark, { x: s * 1.66, y: 2.8, z: 1.06 });
+    k.box(3.36, 0.018, 0.018, C.dark, { y: 2.81, z: 1.13, r: 0 });
+    // the sloped table on the right, the easel on the left
+    k.at(DESK.x, DESK.y, DESK.z, 0, () => {
+      k.box(1.24, 1.36, 0.07, C.wood, { y: -Math.cos(DESK.tilt) * 0.68, z: -Math.sin(DESK.tilt) * 0.68 - 0.035, rx: DESK.tilt });
+      for (const s of [-1, 1]) {
+        k.box(0.08, 0.62, 0.08, C.dark, { x: s * 0.52, y: -DESK.y, z: 0.26 });
+        k.box(0.08, 1.5, 0.08, C.dark, { x: s * 0.52, y: -DESK.y, z: -0.3 });
+      }
+    });
+    k.at(EASEL.x, EASEL.y, EASEL.z, 0, () => {
+      for (const s of [-1, 1]) k.box(0.07, 1.85, 0.06, C.dark, { x: s * 0.42, y: -EASEL.y, z: 0.22, rx: EASEL.tilt });
+      k.box(0.06, 1.7, 0.06, C.dark, { y: -EASEL.y, z: -0.72, rx: 0.2 });
+      k.box(1.16, 0.07, 0.14, C.wood, { y: -0.68, z: 0.17 });
+    });
+    // tins of ink on the ground
+    k.cyl(0.13, 0.13, 0.24, C.clay, { x: 1.62, z: 1.6, seg: 16 });
+    k.cyl(0.13, 0.13, 0.24, C.blue, { x: 1.7, z: 1.95, seg: 16 });
+  });
 
   // ---- Forge: three beacon towers on one foundry; kilns stand along the quay
   k.at(10.4, H[0], 0, Math.PI / 2, () => {
@@ -506,7 +567,7 @@ export function buildTown(): Town {
   const houses: [number, number, number, number, number, number, string, string][] = [
     [0, -12, 11.2, 2.2, 2.2, 2.1, C.blush, "tile"],
     [0, -3.4, 10.6, 2, 2, 1.6, C.lime, "flat"],
-    [0, 5, 10.9, 2, 2, 1.9, C.lime, "tile"],
+    [0, 5, 10.9, 0, 0, 0, C.lime, "none"], // the print shop stands here
     [0, 11, -6.2, 2.2, 2.4, 2.6, C.lime, "tile"],
     [0, 11, -9.2, 2.1, 2.2, 1.8, C.ochre, "flat"],
     [0, 10.8, -12.2, 2.2, 2.4, 2.8, C.rose, "tile"],
@@ -532,7 +593,7 @@ export function buildTown(): Town {
     [4, -12, -11.6, 2.2, 2.2, 2.6, C.lime, "flat"],
     [4, -6.3, -12.6, 2, 2, 2.2, C.rose, "tile"],
   ];
-  houses.forEach(([t, x, z, w, d, h, c, roof], i) => k.at(x, H[t], z, 0, () => k.house(w, d, h, c, { roof, seed: i + 1 })));
+  houses.forEach(([t, x, z, w, d, h, c, roof], i) => w && k.at(x, H[t], z, 0, () => k.house(w, d, h, c, { roof, seed: i + 1 })));
   // ---- planting
   const r = rng(21);
   for (const [t, x, z, h] of [
@@ -563,7 +624,7 @@ export function buildTown(): Town {
   ])
     k.cypress(h, x, H[t], z);
   for (const [t, x, z, s] of [
-    [0, 7, 12.1, 1.35],
+    [0, 7.75, 9.1, 1.2],
     [0, -9.9, 12, 1.1],
     [1, 7.6, 7.3, 1.2],
     [2, 3.3, -9.9, 1.1],
@@ -593,7 +654,7 @@ export function buildTown(): Town {
   for (const [x, z] of [
     [-11, 12.6],
     [-5.6, 12.6],
-    [4.3, 12.6],
+    [-2.2, 12.6],
     [8, 12.6],
     [12.6, 11.6],
     [12.6, 4],

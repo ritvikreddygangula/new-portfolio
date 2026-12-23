@@ -28,6 +28,7 @@ export type View = { t: [number, number, number]; d: number; az: number; el: num
 export const VIEWS: Record<string, View> = {
   town: { t: [0.4, 3.6, 0.4], d: 110, az: 45, el: 30 },
   veto: { t: [1.2, 2, 10.2], d: 25, az: 14, el: 17 },
+  stencil: { t: [5.35, 2.35, 10.9], d: 20.5, az: -8, el: 14 },
   tagalong: { t: [-7.6, 2, 9.9], d: 25, az: 22, el: 31 },
   forge: { t: [10.8, 3.2, 0], d: 33, az: 66, el: 19 },
   deltaledger: { t: [-3.4, 5.6, 1], d: 24, az: 24, el: 34 },
@@ -46,6 +47,10 @@ export const PICK: Record<string, [number[], number[]]> = {
   veto: [
     [1.2, 2.9, 11.1],
     [4.8, 4.2, 1.6],
+  ],
+  stencil: [
+    [5.45, 2.7, 10.4],
+    [3.8, 3.7, 3],
   ],
   tagalong: [
     [-7.6, 2.8, 9.9],
