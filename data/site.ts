@@ -120,7 +120,7 @@ export const experiences: Experience[] = [
   },
 ];
 
-export type SceneName = "point" | "diff" | "failover" | "fan" | "chat" | "notes" | "advise" | "forecast" | "guard";
+export type SceneName = "point" | "diff" | "failover" | "fan" | "chat" | "notes" | "loop" | "pick" | "guard";
 
 export type Project = {
   slug: string;
@@ -286,12 +286,12 @@ export const projects: Project[] = [
     slug: "chatify",
     short: true,
     title: "Chatify",
-    line: "Real-time chat with rooms, presence and sync across devices.",
+    line: "Real-time direct messages, with images and who is online.",
     date: "December 2024",
     description:
-      "Real-time chat application with rooms, presence indicators, and multi-device conversation sync.",
-    highlights: ["Real-time rooms", "JWT + Redis rate limits", "Dockerized"],
-    technologies: ["Node.js", "Express", "Socket.IO", "React", "MongoDB", "Docker", "JWT", "Redis"],
+      "Real-time one-to-one chat with text, images and an online indicator.",
+    highlights: ["One-to-one messages", "JWT sign-in", "Rate limits by Arcjet"],
+    technologies: ["Node.js", "Express", "Socket.IO", "React", "MongoDB", "JWT", "Cloudinary", "Arcjet"],
     achievements: [
       "Each message is saved to MongoDB first, then pushed to the other person if they are online",
       "The server checks who you are before it opens a socket",
@@ -300,35 +300,43 @@ export const projects: Project[] = [
     github: "https://github.com/ritvikreddygangula/chatify",
     demo: "https://chatify-0eq1n.sevalla.app/login",
     scene: "chat",
-    sceneAlt: "A chat window: a contact comes online, a message goes each way, a typing indicator, then the reply",
+    sceneAlt: "A chat window: a contact comes online, a message goes each way, then a reply arrives",
   },
   {
     slug: "career-assistant",
     short: true,
-    title: "AI Career Assistant",
-    line: "Career recommendations from a language model.",
+    title: "Sidekick",
+    line: "An AI assistant that checks its own work before it answers.",
     date: "May 2025",
-    description: "AI-powered career assistant providing personalized guidance and recommendations.",
-    highlights: ["LangChain", "Hugging Face models", "Deployed on Vercel"],
-    technologies: ["LangChain", "Hugging Face", "Vercel", "React", "AI/ML"],
-    achievements: ["Personalized recommendations", "Natural language processing", "Cloud deployment"],
+    description: "An AI assistant that takes a task and a definition of done, then works until a second model says it is met.",
+    highlights: ["Worker and evaluator", "Browses the web", "Runs Python"],
+    technologies: ["Python", "LangGraph", "LangChain", "OpenAI API", "Playwright", "Gradio"],
+    achievements: [
+      "You give it a task and say what done looks like",
+      "One model does the work: it can search, open web pages, edit files and run Python",
+      "A second model checks the answer, and sends it back with feedback if it falls short",
+    ],
     github: "https://github.com/ritvikreddygangula/ai-career-assistant",
-    scene: "advise",
-    sceneAlt: "A profile card on the left produces three recommendations on the right, the first one marked",
+    scene: "loop",
+    sceneAlt: "A task and its definition of done go to a worker, an evaluator sends the first answer back, then passes the second",
   },
   {
     slug: "stock-forecasting",
     short: true,
-    title: "Stock Price Forecasting",
-    line: "An LSTM that forecasts stock prices from past ones.",
+    title: "Stock Picker",
+    line: "A team of AI agents that reads the news and picks one stock.",
     date: "December 2024",
-    description: "LSTM-based machine learning model for accurate stock price forecasting.",
-    highlights: ["LSTM model", "TensorFlow / Keras", "Time series"],
-    technologies: ["TensorFlow", "Keras", "LSTM", "Pandas", "Matplotlib", "Python"],
-    achievements: ["Time series analysis", "Data visualization"],
+    description: "A team of AI agents that finds companies in the news, researches them and picks one stock.",
+    highlights: ["Four agents", "Live news search", "Push notification"],
+    technologies: ["Python", "CrewAI", "OpenAI API", "Serper", "Pydantic", "Pushover"],
+    achievements: [
+      "One agent finds trending companies, a second researches them, and a third picks one",
+      "A manager agent hands out the work",
+      "The pick is sent to your phone, and a report explains why the others lost",
+    ],
     github: "https://github.com/ritvikreddygangula/stock-forecasting",
-    scene: "forecast",
-    sceneAlt: "A price line is drawn up to today, a window slides over the recent points, and a dashed forecast continues upward",
+    scene: "pick",
+    sceneAlt: "Three companies from the news are each researched, one is picked, and the pick arrives on a phone",
   },
 ];
 

@@ -184,7 +184,7 @@ function Fan() {
   );
 }
 
-// Chatify: presence, a message each way, typing, then the reply.
+// Chatify: presence, a message each way, then a reply.
 function Chat() {
   return (
     <>
@@ -203,12 +203,6 @@ function Chat() {
       <g data-s="b2">
         <rect x={74} y={59} width={78} height={16} rx={8} className="sc-accfill" />
         <Bar x={81} y={65.5} w={52} tone="onacc" />
-      </g>
-      <g data-s="typing" opacity={0}>
-        <rect x={8} y={79} width={30} height={16} rx={8} className="sc-card" />
-        {[17, 23, 29].map((x) => (
-          <circle key={x} cx={x} cy={87} r={1.8} className="sc-bar" data-s="dot" />
-        ))}
       </g>
       <g data-s="b3">
         <rect x={8} y={79} width={58} height={16} rx={8} className="sc-card" />
@@ -252,74 +246,90 @@ function Notes() {
   );
 }
 
-// Career assistant: a profile goes in, ranked recommendations come out.
-function Advise() {
+// Sidekick: the worker answers, the evaluator sends it back once, then passes it.
+function Loop() {
   return (
     <>
-      <Label x={8} y={10}>you</Label>
-      <g data-s="me">
-        <rect x={8} y={15} width={50} height={80} rx={4} className="sc-card" />
-        <circle cx={33} cy={33} r={9.5} className="sc-card" />
-        <circle cx={33} cy={30.5} r={3.2} className="sc-bar" />
-        <path d="M26.8 38.6a6.4 6.4 0 0 1 12.4 0" className="sc-wire sc-wire--strong" />
-        <Bar x={18} y={49} w={30} tone="ink" />
+      <Label x={8} y={10}>task</Label>
+      <g data-s="task">
+        <rect x={8} y={15} width={42} height={32} rx={4} className="sc-card" />
+        <Bar x={15} y={23} w={28} tone="ink" />
+        <Bar x={15} y={30} w={22} />
+        <Bar x={15} y={37} w={25} />
       </g>
-      {[[14, 60, 18], [35, 60, 17], [14, 71, 24], [14, 82, 14], [31, 82, 20]].map(([x, y, w]) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={w} height={7} rx={3.5} className="sc-pill" data-s="pill" />
+      <Label x={8} y={60}>done when</Label>
+      <g data-s="goal">
+        <rect x={8} y={65} width={42} height={30} rx={4} className="sc-card" />
+        <Bar x={15} y={74} w={26} tone="two" />
+        <Bar x={15} y={82} w={18} tone="two" />
+      </g>
+      <line x1={50} x2={68} y1={31} y2={31} className="sc-wire" />
+      <line x1={50} x2={68} y1={80} y2={80} className="sc-wire" />
+
+      <Label x={68} y={10}>worker</Label>
+      <rect x={68} y={15} width={84} height={32} rx={4} className="sc-card" />
+      {["search", "web", "code"].map((tool, i) => (
+        <g key={tool} data-s="tool">
+          <rect x={72 + i * 26} y={24} width={24} height={14} rx={7} className="sc-hl" />
+          <text x={84 + i * 26} y={33} className="sc-t" textAnchor="middle">{tool}</text>
+        </g>
       ))}
-      <line x1={58} x2={74} y1={55} y2={55} className="sc-wire" />
-      <circle cx={58} cy={55} r={2.2} className="sc-accfill" opacity={0} data-s="pulse" />
-      <Label x={74} y={10}>recommended</Label>
-      {[0, 1, 2].map((i) => {
-        const y = 15 + i * 28;
-        return (
-          <g key={i} data-s="rec">
-            <rect x={74} y={y} width={78} height={24} rx={4} className="sc-card" />
-            <Bar x={81} y={y + 7} w={i ? 38 - i * 4 : 44} tone="ink" />
-            <Bar x={81} y={y + 14} w={30 - i * 3} tone={i ? "bar" : "two"} />
-          </g>
-        );
-      })}
-      <g data-s="best">
-        <circle cx={142} cy={27} r={5.5} className="sc-accfill" />
-        <path d="M139.2 27l2.1 2.1l3.6-4.2" className="sc-tick sc-tick--onacc" />
+
+      <line x1={84} x2={84} y1={47} y2={65} className="sc-wire sc-wire--strong" />
+      <circle cx={84} cy={65} r={2.4} className="sc-accfill" data-s="down" opacity={0} />
+      <line x1={136} x2={136} y1={47} y2={65} className="sc-wire" />
+      <circle cx={136} cy={65} r={2.4} className="sc-accfill" data-s="up" opacity={0} />
+      <Label x={131} y={58.5} end>try again</Label>
+
+      <rect x={68} y={65} width={84} height={30} rx={4} className="sc-card" />
+      <Label x={75} y={82.4}>evaluator</Label>
+      <g data-s="no" opacity={0}>
+        <circle cx={140} cy={80} r={5.5} className="sc-down" />
+        <path d="M137.8 77.8l4.4 4.4m0-4.4l-4.4 4.4" className="sc-cross" />
+      </g>
+      <g data-s="yes">
+        <circle cx={140} cy={80} r={5.5} className="sc-done" />
+        <path d="M137.2 80l2.1 2.1l3.6-4.2" className="sc-tick sc-tick--on" />
       </g>
     </>
   );
 }
 
-// Stock forecasting: the observed series, the window the model reads, then the forecast.
-function Forecast() {
+// Stock picker: companies in the news, research on each, one pick sent to a phone.
+function Pick() {
   return (
     <>
-      {[32, 52, 72].map((y) => (
-        <line key={y} x1={10} x2={152} y1={y} y2={y} className="sc-grid" />
-      ))}
-      <line x1={10} x2={152} y1={92} y2={92} className="sc-wire sc-wire--strong" />
-      <Label x={10} y={10}>observed</Label>
-      <Label x={152} y={10} end>forecast</Label>
-      <line x1={100} x2={100} y1={16} y2={92} className="sc-today" />
-      <g data-s="win">
-        <rect x={52} y={36} width={48} height={50} rx={3} className="sc-win" />
-        <Label x={55} y={82}>LSTM</Label>
+      <Label x={8} y={10}>news</Label>
+      <Label x={58} y={10}>research</Label>
+      <Label x={112} y={10}>pick</Label>
+      {[0, 1, 2].map((i) => {
+        const y = 15 + i * 28;
+        const won = i === 1;
+        return (
+          <g key={i} data-s={won ? undefined : "lost"} opacity={won ? 1 : 0.5}>
+            <g data-s="news">
+              <rect x={8} y={y} width={38} height={24} rx={4} className="sc-card" />
+              <Bar x={14} y={y + 7} w={24} tone="ink" />
+              <Bar x={14} y={y + 14} w={18 - i * 2} />
+            </g>
+            <path d={`M46 ${y + 12}H58`} className="sc-wire sc-wire--strong" pathLength={1} strokeDasharray={1} data-s="wire" />
+            <g data-s="study">
+              <rect x={58} y={y} width={38} height={24} rx={4} className="sc-card" />
+            </g>
+            {[22, 26, 16].map((w, k) => (
+              <Bar key={k} x={64} y={y + 5 + k * 5.5} w={w - (won ? 0 : 5)} tone={won ? "two" : "bar"} name="note" />
+            ))}
+          </g>
+        );
+      })}
+      <path d="M96 55H112" className="sc-wire sc-wire--strong" pathLength={1} strokeDasharray={1} data-s="send" />
+      <rect x={112} y={19} width={40} height={72} rx={7} className="sc-card" />
+      <rect x={126} y={23.5} width={12} height={2} rx={1} className="sc-track" />
+      <g data-s="ping">
+        <rect x={116} y={43} width={32} height={24} rx={4} className="sc-accfill" />
+        <Bar x={121} y={50} w={20} tone="onacc" />
+        <Bar x={121} y={57} w={14} tone="onacc" />
       </g>
-      <path
-        d="M10 78L20 72L30 76L40 64L50 68L60 56L70 60L80 48L90 52L100 44"
-        className="sc-series"
-        pathLength={1}
-        strokeDasharray={1}
-        data-s="series"
-      />
-      <defs>
-        <clipPath id="sc-forecast">
-          <rect x={100} y={0} width={54} height={104} data-s="clip" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#sc-forecast)">
-        <path d="M100 44L150 14V40Z" className="sc-band" />
-        <path d="M100 44L112 40L124 34L136 31L150 26" className="sc-series sc-series--next" />
-      </g>
-      <circle cx={150} cy={26} r={2.8} className="sc-two" data-s="end" />
     </>
   );
 }
@@ -447,10 +457,7 @@ const builds: Record<SceneName, Build> = {
       .from(q(s("onl")), { opacity: 0 }, 0.4)
       .from(q(s("b1")), { opacity: 0, y: 6, scale: 0.9, transformOrigin: "0% 100%" }, 0.9)
       .from(q(s("b2")), { opacity: 0, y: 6, scale: 0.9, transformOrigin: "100% 100%" }, 1.7)
-      .fromTo(q(s("typing")), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.5)
-      .to(q(s("dot")), { y: -3, duration: 0.22, stagger: 0.11, repeat: 3, yoyo: true, ease: "sine.inOut" }, 2.6)
-      .to(q(s("typing")), { opacity: 0, duration: 0.12 }, 3.75)
-      .from(q(s("b3")), { opacity: 0, y: 6, scale: 0.9, transformOrigin: "0% 100%" }, 3.85);
+      .from(q(s("b3")), { opacity: 0, y: 6, scale: 0.9, transformOrigin: "0% 100%" }, 2.7);
   },
   notes: (tl, q) => {
     tl.from(q(s("row")), { opacity: 0, x: -4, stagger: 0.06, duration: 0.35 }, 0.2)
@@ -459,19 +466,31 @@ const builds: Record<SceneName, Build> = {
       .from(q(s("act")), { opacity: 0, y: 4, stagger: 0.35 }, 2.5)
       .from(q(s("who")), { ...pop, stagger: 0.35 }, 2.75);
   },
-  advise: (tl, q) => {
-    tl.from(q(s("me")), { opacity: 0, y: 4 }, 0.2)
-      .from(q(s("pill")), { ...pop, stagger: 0.09 }, 0.6)
-      .fromTo(q(s("pulse")), { x: 0, opacity: 1 }, { x: 16, duration: 0.45, ease: "power2.in", immediateRender: false }, 1.5)
-      .set(q(s("pulse")), { opacity: 0 })
-      .from(q(s("rec")), { opacity: 0, x: 10, stagger: 0.18 }, 1.9)
-      .from(q(s("best")), pop, 2.8);
+  loop: (tl, q) => {
+    const go = (name: string, y: number, t: number) =>
+      tl.fromTo(q(s(name)), { y, opacity: 1 }, { y: name === "up" ? -18 : 0, duration: 0.45, ease: "power2.in", immediateRender: false }, t)
+        .set(q(s(name)), { opacity: 0 }, t + 0.45);
+    const work = (t: number) =>
+      tl.fromTo(q(s("tool")), { y: 0 }, { y: -3, duration: 0.18, stagger: 0.16, repeat: 1, yoyo: true, ease: "sine.inOut", immediateRender: false }, t);
+    tl.from(q(s("task")), { opacity: 0, y: 4 }, 0.2)
+      .from(q(s("goal")), { opacity: 0, y: 4 }, 0.5)
+      .from(q(s("tool")), { ...pop, stagger: 0.12 }, 0.9);
+    go("down", -18, 1.7);
+    tl.fromTo(q(s("no")), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 2.2);
+    go("up", 0, 2.7);
+    work(3.2);
+    tl.to(q(s("no")), { opacity: 0, duration: 0.2 }, 3.2);
+    go("down", -18, 4);
+    tl.from(q(s("yes")), pop, 4.5);
   },
-  forecast: (tl, q) => {
-    tl.from(q(s("series")), { ...drawn, duration: 1.5, ease: "power1.inOut" }, 0.2)
-      .from(q(s("win")), { opacity: 0, x: -34, duration: 1.2, ease: "power2.inOut" }, 1.1)
-      .from(q(s("clip")), { attr: { width: 0 }, duration: 0.9, ease: "power2.out" }, 2.5)
-      .from(q(s("end")), pop, 3.3);
+  pick: (tl, q) => {
+    tl.from(q(s("news")), { opacity: 0, y: 4, stagger: 0.15 }, 0.2)
+      .from(q(s("wire")), { ...drawn, duration: 0.35, stagger: 0.15, ease: "power2.out" }, 0.9)
+      .from(q(s("study")), { opacity: 0, x: -4, stagger: 0.15 }, 1.1)
+      .from(q(s("note")), { scaleX: 0, transformOrigin: "0% 50%", stagger: 0.09 }, 1.4)
+      .fromTo(q(s("lost")), { opacity: 1 }, { opacity: 0.5, duration: 0.3 }, 2.8)
+      .from(q(s("send")), { ...drawn, duration: 0.35, ease: "power2.out" }, 3)
+      .from(q(s("ping")), pop, 3.35);
   },
   guard: (tl, q) => {
     tl.from(q(s("gate")), { opacity: 0, duration: 0.4 }, 0.15);
@@ -493,8 +512,8 @@ const drawings: Record<SceneName, () => ReactNode> = {
   fan: Fan,
   chat: Chat,
   notes: Notes,
-  advise: Advise,
-  forecast: Forecast,
+  loop: Loop,
+  pick: Pick,
   guard: Guard,
 };
 

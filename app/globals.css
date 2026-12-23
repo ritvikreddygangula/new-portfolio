@@ -1094,7 +1094,7 @@ html:not(.light) .stage__poster--light {
   background: var(--mat);
 }
 .scene[data-scene="notes"],
-.scene[data-scene="advise"],
+.scene[data-scene="loop"],
 .scene[data-scene="guard"] {
   --mat: var(--red);
 }
@@ -1140,7 +1140,6 @@ html:not(.light) .stage__poster--light {
 .sc-accfill { fill: var(--c1); }
 .sc-two { fill: var(--c2); }
 .sc-onacc { fill: var(--accent-ink); }
-.sc-pill { fill: color-mix(in srgb, var(--c2) 62%, transparent); }
 .sc-hl { fill: color-mix(in srgb, var(--c1) 30%, transparent); }
 .sc-done { fill: var(--c2); }
 .sc-on {
@@ -1206,11 +1205,6 @@ html:not(.light) .stage__poster--light {
   stroke: var(--ink);
   stroke-width: 1.5;
 }
-.sc-series--next {
-  stroke: var(--c2);
-  stroke-dasharray: 3 2.6;
-}
-.sc-band { fill: color-mix(in srgb, var(--c2) 20%, transparent); }
 .sc-win {
   fill: color-mix(in srgb, var(--c1) 14%, transparent);
   stroke: var(--c1);
