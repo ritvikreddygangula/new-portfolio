@@ -347,6 +347,25 @@ html:not(.light) .pin__in {
 .bar__map {
   background: var(--lift);
 }
+.bar__map kbd {
+  display: none;
+  font: 500 0.75rem/1 var(--sans);
+  color: var(--soft);
+}
+.bar__map:hover kbd {
+  color: inherit;
+}
+html.light .if-night,
+html:not(.light) .if-day,
+.pc .on-mac,
+html:not(.pc) .on-pc {
+  display: none;
+}
+@media (min-width: 1000px) and (hover: hover) {
+  .bar__map kbd {
+    display: inline;
+  }
+}
 .bar__map svg {
   transition: rotate 0.4s var(--ease);
 }
@@ -1212,6 +1231,102 @@ summary::-webkit-details-marker {
 }
 .back:hover svg {
   translate: -5px 0;
+.map__head h2:focus {
+  outline: none;
+}
+.seek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  margin-bottom: 1.3rem;
+  padding: 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--lift);
+  color: var(--soft);
+  cursor: text;
+}
+.seek:focus-within {
+  border-color: var(--clay);
+}
+.seek input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 1.0625rem/1 var(--sans);
+}
+.seek input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.finds:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.find[aria-selected="true"] {
+  background: var(--lift);
+}
+.find img,
+.find__out {
+  flex: none;
+  width: 68px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.find__out {
+  display: grid;
+  place-items: center;
+  background: var(--lift);
+  font-size: 1.1rem;
+}
+.find[aria-selected="true"] .find__out {
+  background: var(--card);
+}
+.find > span:not(.find__out) {
+  flex: 1;
+  min-width: 0;
+}
+.find b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.find i {
+  display: block;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.find em {
+  flex: none;
+  font-style: normal;
+  font-size: 0.875rem;
+  color: var(--clay);
+}
+.finds__none {
+  margin-bottom: 1.2rem;
+  color: var(--soft);
+}
 }
 .points li {
   position: relative;
@@ -1375,7 +1490,7 @@ summary::-webkit-details-marker {
   }
   .bar__link,
   .bar__map {
-    padding: 0 13px;
+    padding: 0 clamp(5px, 5.5vw - 11px, 13px);
     min-height: 46px;
     font-size: 0.9rem;
   }
@@ -1616,4 +1731,13 @@ summary::-webkit-details-marker {
   from {
     opacity: 0;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

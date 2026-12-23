@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
-import { MapLink, StopLink } from "@/components/header";
+import { StopLink } from "@/components/header";
+import { MapLink } from "@/components/map";
 import { Play } from "@/components/play";
 import { Rail } from "@/components/rail";
 import { Rich } from "@/components/rich";
@@ -32,7 +33,7 @@ export default function Home() {
           <p className="hello__who">{hero.who}</p>
           <div className="row">
             <StopLink id="work" className="btn">
-              <span>Walk through my work</span>
+              <span>Walk through my projects</span>
             </StopLink>
             <a className="link" href={site.resume} target="_blank" rel="noopener noreferrer">
               Resume
@@ -70,7 +71,7 @@ export default function Home() {
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile">
                   <span className="tile__pic">
-                    <Image src={`/town/day/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 90vw, 280px" />
+                    <Image src={`/town/day/${p.slug}-thumb.webp`} alt="" width={420} height={247} sizes="(max-width: 700px) 90vw, 280px" />
                   </span>
                   <b>{p.title}</b>
                   <i>{p.line}</i>

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Mrs_Saint_Delafield } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Header } from "@/components/header";
+import { Map } from "@/components/map";
 import { Town } from "@/components/town";
 import { site } from "@/data/site";
 import "./globals.css";
@@ -24,7 +25,7 @@ const supreme = localFont({
   variable: "--font-supreme",
   display: "swap",
 });
-const sign = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", variable: "--font-sign", display: "swap" });
+const sign = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", variable: "--font-sign", display: "block" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -66,8 +67,9 @@ export const viewport: Viewport = {
   themeColor: "#f6ead8",
 };
 
-// Runs before first paint: day unless the visitor chose night last time.
-const flags = `(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark')document.documentElement.classList.add('light')})()`;
+// Runs before first paint: day unless the visitor chose night last time. It also asks for the still picture
+// straight away, and lets it fade in rather than pop if the network is slow.
+const flags = `(function(){var t=null,r=document.documentElement;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='dark')r.classList.add('light');if(!/Mac|iPhone|iPad/.test(navigator.platform))r.classList.add('pc');var m=/^\\/work\\/([a-z-]+)/.exec(location.pathname),i=new Image();i.fetchPriority='high';i.src='/town/'+(t==='dark'?'night':'day')+'/'+(m?m[1]:'town')+(matchMedia('(max-width: 899px) and (orientation: portrait)').matches?'-phone':'')+'.webp';if(!i.complete){r.classList.add('waiting');i.onload=i.onerror=function(){r.classList.remove('waiting')}}})()`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -96,6 +98,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </main>
         {/* After the page, so a keyboard meets the words before the signs. */}
         <Town />
+        <Map />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Analytics />
       </body>
