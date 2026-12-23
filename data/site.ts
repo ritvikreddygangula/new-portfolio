@@ -9,7 +9,7 @@ export const site = {
   description:
     "Software engineer and computer science student at Arizona State University, building backend systems that survive failure and the AI agents that run on them.",
   email: "ritvikreddygangula@gmail.com",
-  resume: "https://drive.google.com/file/d/1Cftg989Ngyrtr3NPd3cSpAB34iSJRukc/view?usp=sharing",
+  resume: "https://drive.google.com/file/d/1JuIrxl8zct-VAnUCb-l6xK6gLTqSO3do/view?usp=sharing",
   github: { href: "https://github.com/ritvikreddygangula" },
   linkedin: { href: "https://linkedin.com/in/gritvik" },
   x: { href: "https://x.com/ritvikreddyg" },
@@ -17,7 +17,7 @@ export const site = {
 };
 
 export const nav = [
-  { name: "Work", id: "work" },
+  { name: "Projects", id: "work" },
   { name: "Experience", id: "experience" },
   { name: "About", id: "about" },
   { name: "Contact", id: "contact" },
