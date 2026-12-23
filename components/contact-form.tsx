@@ -13,11 +13,14 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const fail = (text: string) => setStatus({ kind: "error", text });
-    if (!form.name.trim()) return fail("Please enter your name.");
-    if (!form.email.trim()) return fail("Please enter your email.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return fail("Please enter a valid email address.");
-    if (!form.message.trim()) return fail("Please enter a message.");
+    const fail = (text: string, field?: string) => {
+      setStatus({ kind: "error", text });
+      if (field) document.getElementById(field)?.focus();
+    };
+    if (!form.name.trim()) return fail("Please enter your name.", "name");
+    if (!form.email.trim()) return fail("Please enter your email.", "email");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return fail("Please enter a valid email address.", "email");
+    if (!form.message.trim()) return fail("Please enter a message.", "message");
 
     setStatus({ kind: "sending", text: "Sending..." });
     try {
@@ -27,10 +30,10 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
         body: JSON.stringify(form),
       });
       if (!response.ok) throw new Error(String(response.status));
-      setStatus({ kind: "ok", text: "Message sent! I'll get back to you soon." });
+      setStatus({ kind: "ok", text: "Sent. I’ll write back soon." });
       setForm({ name: "", email: "", message: "" });
     } catch {
-      fail("Failed to send message. Please try again.");
+      fail("That did not send. Try again, or email me instead.");
     }
   };
 
