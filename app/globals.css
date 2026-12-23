@@ -490,6 +490,63 @@ html:not(.pc) .on-pc {
   line-height: 1.2;
   margin-bottom: 0.45rem;
 }
+.card {
+  position: relative;
+}
+.code {
+  position: absolute;
+  z-index: 1;
+  top: clamp(12px, 1.4vw, 22px);
+  right: clamp(12px, 1.4vw, 22px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.code:hover {
+  background: var(--lift);
+  color: var(--clay);
+}
+.code svg {
+  flex: none;
+  transition: rotate 0.4s var(--ease);
+}
+.code:hover svg {
+  rotate: -10deg;
+}
+.doors > li {
+  position: relative;
+}
+.code--short {
+  top: 6px;
+  right: 6px;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  isolation: isolate;
+}
+.code--short,
+.code--short:hover {
+  background: none;
+}
+.code--short::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--card);
+}
 .card__line {
   margin-top: 0.9rem;
   font-size: 1.16rem;
@@ -657,10 +714,12 @@ html:not(.pc) .on-pc {
   padding: 0 12.5px;
   border: 1.5px solid var(--ink);
   border-radius: 12px;
-  background: transparent;
+  background: var(--card);
   color: var(--ink);
   font: 500 0.9375rem/1 var(--sans);
   cursor: pointer;
+  /* A raised edge, so it looks like something that goes down when pressed. */
+  box-shadow: 0 3px 0 var(--ink);
   transition:
     background-color 0.2s,
     color 0.2s,
@@ -721,6 +780,8 @@ html:not(.pc) .on-pc {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--card);
+  box-shadow: 0 0 0 var(--ink);
+  transform: translateY(3px);
 }
 .play__said {
   min-height: 3em;
@@ -804,8 +865,6 @@ html:not(.pc) .on-pc {
 .job summary {
   scroll-margin: 96px 0;
 }
-  /* A raised edge, so it looks like something that goes down when pressed. */
-  box-shadow: 0 3px 0 var(--ink);
 .job__yc {
   position: relative;
 }
@@ -829,8 +888,6 @@ html:not(.pc) .on-pc {
 .job > .job__proof:last-child {
   padding-bottom: 13px;
 }
-  box-shadow: 0 0 0 var(--ink);
-  transform: translateY(3px);
 .job__head {
   display: flex;
   align-items: center;
@@ -1174,63 +1231,6 @@ summary::-webkit-details-marker {
 .map__head .orb:hover {
   background: var(--clay);
 }
-.map__grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px 16px;
-}
-@media (min-width: 900px) {
-  /* The whole town takes two places, which fills the last row. */
-  .map__grid > li:first-child {
-    grid-column: span 2;
-  }
-  .map__grid > li:first-child .tile__pic {
-    aspect-ratio: 2.71;
-  }
-}
-.map__foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-  margin-top: 1.4rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid var(--line);
-  font-size: 1.06rem;
-}
-
-/* ---- inside a building */
-.visit {
-  padding: 104px var(--edge) 64px;
-  min-height: 100svh;
-}
-.card--page {
-  width: min(29.5rem, 100%);
-}
-.card--page h1 {
-  font-size: clamp(2.8rem, 4.4vw, 4.2rem);
-}
-.card--page > h2 {
-  font-size: 1.9rem;
-  margin: 2.2rem 0 0.9rem;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: -8px 0 12px;
-  color: var(--ink);
-  font-weight: 500;
-  text-decoration: none;
-}
-.back svg {
-  transition: translate 0.35s var(--ease);
-}
-.back:hover {
-  color: var(--clay);
-}
-.back:hover svg {
-  translate: -5px 0;
 .map__head h2:focus {
   outline: none;
 }
@@ -1327,6 +1327,63 @@ summary::-webkit-details-marker {
   margin-bottom: 1.2rem;
   color: var(--soft);
 }
+.map__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px 16px;
+}
+@media (min-width: 900px) {
+  /* The whole town takes two places, which fills the last row. */
+  .map__grid > li:first-child {
+    grid-column: span 2;
+  }
+  .map__grid > li:first-child .tile__pic {
+    aspect-ratio: 2.71;
+  }
+}
+.map__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 1.4rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.06rem;
+}
+
+/* ---- inside a building */
+.visit {
+  padding: 104px var(--edge) 64px;
+  min-height: 100svh;
+}
+.card--page {
+  width: min(29.5rem, 100%);
+}
+.card--page h1 {
+  font-size: clamp(2.8rem, 4.4vw, 4.2rem);
+}
+.card--page > h2 {
+  font-size: 1.9rem;
+  margin: 2.2rem 0 0.9rem;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -8px 0 12px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.back svg {
+  transition: translate 0.35s var(--ease);
+}
+.back:hover {
+  color: var(--clay);
+}
+.back:hover svg {
+  translate: -5px 0;
 }
 .points li {
   position: relative;
@@ -1456,6 +1513,9 @@ summary::-webkit-details-marker {
   .hello > :nth-child(5) {
     animation-delay: 0.26s;
   }
+  .hello > :nth-child(6) {
+    animation-delay: 0.32s;
+  }
   .map[open] {
     animation: rise 0.45s var(--ease);
   }
@@ -1492,7 +1552,7 @@ summary::-webkit-details-marker {
   .bar__map {
     padding: 0 clamp(5px, 5.5vw - 11px, 13px);
     min-height: 46px;
-    font-size: 0.9rem;
+    font-size: clamp(0.8125rem, 3.7vw, 0.9rem);
   }
   .bar__map svg {
     display: none;

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
+import { Code } from "@/components/github";
 import { StopLink } from "@/components/header";
 import { MapLink } from "@/components/map";
 import { Play } from "@/components/play";
@@ -47,6 +48,7 @@ export default function Home() {
       {stars.map((p, i) => (
         <section key={p.slug} id={i ? p.slug : "work"} tabIndex={-1} className="stop" data-view={p.slug} aria-labelledby={`t-${p.slug}`}>
           <article className="card">
+            {p.github ? <Code href={p.github} title={p.title} /> : null}
             <p className="card__place">{p.place}</p>
             <h2 id={`t-${p.slug}`}>{p.title}</h2>
             <p className="card__line">{p.line}</p>
@@ -76,6 +78,7 @@ export default function Home() {
                   <b>{p.title}</b>
                   <i>{p.line}</i>
                 </Link>
+                {p.github ? <Code href={p.github} title={p.title} short /> : null}
               </li>
             ))}
           </ul>
