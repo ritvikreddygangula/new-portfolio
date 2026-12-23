@@ -49,7 +49,7 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
           autoComplete="email"
           value={form.email}
           onChange={change}
-          placeholder="your.email@example.com"
+          placeholder="you@example.com"
         />
       </div>
       <div className="field">
@@ -60,12 +60,12 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
           rows={4}
           value={form.message}
           onChange={change}
-          placeholder="Tell me about your project or just say hello!"
+          placeholder="What are you working on?"
         />
       </div>
       <div className="form__foot">
-        <button type="submit" className="btn btn--solid" disabled={status.kind === "sending"}>
-          <span>{status.kind === "sending" ? "Sending..." : "Send Message"}</span>
+        <button type="submit" className="btn" disabled={status.kind === "sending"}>
+          <span>{status.kind === "sending" ? "Sending..." : "Send"}</span>
         </button>
         <p className="form__status" role="status" data-kind={status.kind}>
           {status.kind === "sending" ? "" : status.text}

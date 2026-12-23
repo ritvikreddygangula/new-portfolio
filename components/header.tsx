@@ -1,121 +1,128 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { nav, site } from "@/data/site";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import { nav, projects, site } from "@/data/site";
+import { town, useTown } from "@/lib/town/store";
 
-function setTheme(next: "light" | "dark") {
-  document.documentElement.classList.toggle("light", next === "light");
-  try {
-    localStorage.setItem("theme", next);
-  } catch {}
-  window.dispatchEvent(new Event("themechange"));
+const VIEW_OF: Record<string, string> = { work: "veto", experience: "harbour", about: "about", contact: "contact" };
+const HOME_OF: Record<string, string> = { town: "", harbour: "experience", about: "about", contact: "contact" };
+
+/** Same-page links fly the camera straight there; from a project page they are plain links. */
+export function StopLink({ id, className, children, onGo }: { id: string; className?: string; children: React.ReactNode; onGo?: () => void }) {
+  return (
+    <Link
+      href={`/#${id}`}
+      className={className}
+      onClick={(e) => {
+        onGo?.();
+        const el = document.getElementById(id);
+        if (!el || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        history.pushState(null, "", `/#${id}`);
+        town.jump(VIEW_OF[id] ?? "town", el);
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function ThemeButton() {
+  const [light, setLight] = useState(true);
+  useEffect(() => setLight(document.documentElement.classList.contains("light")), []);
+  const turn = () => {
+    const next = !light;
+    document.documentElement.classList.toggle("light", next);
+    try {
+      localStorage.setItem("theme", next ? "light" : "dark");
+    } catch {}
+    setLight(next);
+  };
+  return (
+    <button type="button" className="orb" onClick={turn} aria-label={light ? "Turn the town to night" : "Turn the town to day"} title={light ? "Night" : "Day"}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {light ? (
+          <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" />
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4" />
+          </>
+        )}
+      </svg>
+    </button>
+  );
 }
 
 export function Header() {
-  const island = useRef<HTMLElement>(null);
-  const lens = useRef<HTMLSpanElement>(null);
-
-  // The lens: a drop of glass that sits under the current section and slides to whatever is pointed at.
-  useEffect(() => {
-    const el = island.current;
-    const glass = lens.current;
-    if (!el || !glass) return;
-    const links = Array.from(el.querySelectorAll<HTMLElement>("[data-nav]"));
-    let hovered: HTMLElement | null = null;
-    const place = () => {
-      const target = hovered ?? links.find((a) => a.hasAttribute("aria-current")) ?? null;
-      glass.dataset.on = String(!!target);
-      if (!target) return;
-      glass.style.width = `${target.offsetWidth}px`;
-      glass.style.translate = `${target.offsetLeft}px 0`;
-    };
-    const enter = (e: Event) => {
-      hovered = e.currentTarget as HTMLElement;
-      place();
-    };
-    const leave = () => {
-      hovered = null;
-      place();
-    };
-    links.forEach((a) => {
-      a.addEventListener("pointerenter", enter);
-      a.addEventListener("focus", enter);
-      a.addEventListener("blur", leave);
-    });
-    el.addEventListener("pointerleave", leave);
-    const mo = new MutationObserver(place);
-    links.forEach((a) => mo.observe(a, { attributes: true, attributeFilter: ["aria-current"] }));
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    place();
-    return () => {
-      mo.disconnect();
-      ro.disconnect();
-      el.removeEventListener("pointerleave", leave);
-      links.forEach((a) => {
-        a.removeEventListener("pointerenter", enter);
-        a.removeEventListener("focus", enter);
-        a.removeEventListener("blur", leave);
-      });
-    };
-  }, []);
-
-  // The new theme spreads from the toggle with a soft edge, at a steady pace to the far corner.
-  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const root = document.documentElement;
-    const next = root.classList.contains("light") ? "dark" : "light";
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return setTheme(next);
-    const start = (document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }).startViewTransition;
-    if (!start) {
-      // No view transitions here: cross-fade the colours instead of snapping.
-      root.classList.add("theme-fade");
-      setTheme(next);
-      window.setTimeout(() => root.classList.remove("theme-fade"), 600);
-      return;
-    }
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
-    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    root.style.setProperty("--vt-x", `${x}px`);
-    root.style.setProperty("--vt-y", `${y}px`);
-    root.style.setProperty("--vt-end", `${Math.ceil(far) + 140}px`);
-    // Colours must not be mid-fade when the new frame is captured.
-    root.classList.add("theme-snap");
-    const done = () => root.classList.remove("theme-snap");
-    start.call(document, () => setTheme(next)).finished.then(done, done);
-  };
+  const path = usePathname();
+  const view = useTown((s) => s.view);
+  const map = useRef<HTMLDialogElement>(null);
+  const here = path.startsWith("/work/") ? "work" : (HOME_OF[view] ?? "work");
+  const close = () => map.current?.close();
 
   return (
-    <header className="top">
-      <a className="sign" href="/#top" aria-label={`${site.name}, back to top`}>
-        <span className="sign__ink">{site.shortName}</span>
-        <span className="sign__node" aria-hidden="true" />
-      </a>
+    <>
+      <header className="top">
+        <Link className="sign" href="/" aria-label={`${site.shortName}, back to the whole town`} onClick={(e) => {
+          if (path !== "/") return;
+          e.preventDefault();
+          history.pushState(null, "", "/");
+          town.jump("town", document.getElementById("town")!);
+        }}>
+          {site.shortName}
+        </Link>
+        <nav className="bar" aria-label="Main">
+          {nav.map((n) => (
+            <StopLink key={n.id} id={n.id} className={here === n.id ? "bar__link is-here" : "bar__link"}>
+              {n.name}
+            </StopLink>
+          ))}
+          <button type="button" className="bar__map" onClick={() => map.current?.showModal()} aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+              <path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2ZM9 4.500v13M15 6.500v13" />
+            </svg>
+            Map
+          </button>
+        </nav>
+        <ThemeButton />
+      </header>
 
-      <nav className="island" aria-label="Primary" ref={island}>
-        <span className="island__lens" ref={lens} aria-hidden="true" />
-        {nav.map((item) => (
-          <a key={item.id} className="island__link" href={`/#${item.id}`} data-nav={item.id}>
-            {item.name}
-          </a>
-        ))}
-        <button type="button" className="island__theme" onClick={toggleTheme} aria-label="Switch between dark and light mode">
-          <svg className="tool__sun" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-            <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M10 1.5v2.6M10 15.9v2.6M1.5 10h2.6M15.9 10h2.6M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <svg className="tool__moon" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-            <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </button>
-      </nav>
-    </header>
+      <dialog ref={map} className="map" aria-labelledby="map-title" onClick={(e) => e.target === e.currentTarget && close()}>
+        <div className="map__in">
+          <div className="map__head">
+            <h2 id="map-title">Everywhere you can go</h2>
+            <button type="button" className="orb" onClick={close} aria-label="Close the map">
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <ul className="map__grid">
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/work/${p.slug}`} className="tile" onClick={close} aria-current={path === `/work/${p.slug}` ? "page" : undefined}>
+                  <span className="tile__pic">
+                    <Image src={`/town/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 260px" />
+                  </span>
+                  <b>{p.title}</b>
+                  <i>{p.place}</i>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="map__foot">
+            <StopLink id="experience" onGo={close}>Experience</StopLink>
+            <StopLink id="about" onGo={close}>About</StopLink>
+            <StopLink id="contact" onGo={close}>Contact</StopLink>
+            <a href={site.resume} target="_blank" rel="noopener noreferrer">Resume</a>
+            <a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }
