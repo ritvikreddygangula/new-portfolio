@@ -27,6 +27,10 @@ where they like. Each building acts out what its project does, so the point land
   around by up to 34 degrees and cannot get lost.
 - **Always say where you are:** the menu and the dots mark the current stop, and each card names its place.
 - **Show little, offer more:** a card holds one line, one control and one result. Detail opens on request.
+- **Search:** Command K (or Control K) opens the map ready to type. It finds projects, jobs, skills and links.
+- **Things you can press look it:** the project buttons have a raised edge and wiggle briefly when they come into
+  view, until one has been tried. Reduced motion turns the wiggle off.
+- **The code is one press away:** every project links to GitHub before anyone has to step inside.
 - **A way out:** “Back to the town”, Escape and the signature all lead home.
 
 ## Look
@@ -47,3 +51,6 @@ where they like. Each building acts out what its project does, so the point land
   `public/town` cover first paint and browsers without WebGL. Redraw them with `scripts/shoot-town.mjs`.
 - With reduced motion the camera cuts instead of flying and nothing loops.
 - On a slow machine the picture drops sharpness first, then reflections.
+- The still pictures and the live camera share one framing rule: `framed()` in `lib/town/scene.ts` and `.town__still`
+  in `app/globals.css`. Change both together and run `scripts/shoot-town.mjs` again, or the town will appear to jump
+  as the page opens.
