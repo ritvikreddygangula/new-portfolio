@@ -215,7 +215,13 @@ main {
   font-size: 0.78rem;
 }
 .pin[data-minor] .pin__in {
-  padding: 3px 10px 4px;
+  padding: 4px 11px 5px;
+}
+/* The part that can be hit is larger than the part that shows. */
+.pin__in::before {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
 }
 html:not(.light) .pin__in {
   outline: 1px solid rgb(248 238 220 / 0.3);
@@ -381,6 +387,22 @@ html:not(.light) .pin__in {
 }
 .hello .row {
   margin-top: 1.7rem;
+}
+.hello__all {
+  display: none;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 1rem/1.2 var(--sans);
+  text-decoration: underline;
+  text-decoration-color: var(--clay);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+  pointer-events: auto;
 }
 .hello__key {
   margin-top: 1.5rem;
@@ -549,6 +571,23 @@ html:not(.light) .pin__in {
 .pin[data-boat-sign]:not([data-over]) {
   display: none;
 }
+@media (min-width: 1200px) {
+  .pins[data-at="harbour"][data-live="ready"] .pin[data-boat-sign] {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+  }
+  .pins[data-at="harbour"] .pin[data-boat-sign] .pin__in {
+    pointer-events: auto;
+  }
+}
+.signs {
+  margin-top: 0.9rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
 .play__ask {
   font-weight: 500;
   font-size: 0.9375rem;
@@ -586,6 +625,12 @@ html:not(.light) .pin__in {
   min-height: 100px;
   align-content: start;
 }
+.key[aria-pressed="true"],
+.key[aria-pressed="true"]:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--card);
+}
 .play__said {
   min-height: 3em;
   margin-top: 10px;
@@ -612,10 +657,16 @@ html:not(.light) .pin__in {
   height: 100%;
   object-fit: cover;
   object-position: 78% 50%;
+  transform-origin: 63% 50%;
+  scale: 1.45;
   transition: scale 0.8s var(--ease);
 }
 .tile:hover .tile__pic img {
-  scale: 1.09;
+  scale: 1.6;
+}
+.tile__pic--whole img,
+.tile:hover .tile__pic--whole img {
+  scale: 1.05;
 }
 .tile b {
   display: block;
@@ -917,8 +968,8 @@ summary::-webkit-details-marker {
   position: relative;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -1233,7 +1284,7 @@ summary::-webkit-details-marker {
   }
   .stop {
     align-items: end;
-    padding: 42svh var(--edge) 88px;
+    padding: 33svh var(--edge) 88px;
     margin-bottom: 24svh;
   }
   .stop--last {
@@ -1281,7 +1332,11 @@ summary::-webkit-details-marker {
     display: none;
   }
   .visit {
-    padding: 44svh var(--edge) 96px;
+    padding: 37svh var(--edge) 96px;
+  }
+  .card__foot {
+    margin-top: 0.8rem;
+    padding-top: 0.7rem;
   }
   .play {
     margin-top: 1rem;
@@ -1308,6 +1363,9 @@ summary::-webkit-details-marker {
 @media (max-width: 1150px), (max-height: 700px) {
   .pin[data-minor]:not([data-over]) {
     display: none;
+  }
+  .hello__all {
+    display: block;
   }
 }
 @media (max-width: 899px) and (orientation: landscape) {
@@ -1338,6 +1396,14 @@ summary::-webkit-details-marker {
   }
 }
 @media (max-height: 600px) and (orientation: landscape) {
+  .play[data-slug] .play__moves,
+  .play__said {
+    min-height: 0;
+  }
+  .key {
+    min-height: 44px;
+    padding: 0 10px;
+  }
   .stop {
     padding: 72px var(--edge) 20px;
   }
@@ -1365,5 +1431,39 @@ summary::-webkit-details-marker {
   }
   .visit {
     padding-top: 76px;
+  }
+}
+
+/* ---- words leave and arrive with the camera, instead of sliding under the menu */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .hello {
+      animation: leave linear both;
+      animation-timeline: scroll();
+      animation-range: 4svh 34svh;
+    }
+    @media (orientation: landscape) and (min-height: 601px) {
+      .stop > .card {
+        animation:
+          arrive linear both,
+          leave linear both;
+        animation-timeline: view(), view();
+        animation-range:
+          entry 10% entry 90%,
+          exit 5% exit 60%;
+      }
+    }
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: -56px 0;
   }
 }
