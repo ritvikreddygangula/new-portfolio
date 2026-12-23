@@ -99,7 +99,7 @@ export function createScene(
       .multiply(mirror.projectionMatrix)
       .multiply(mirror.matrixWorldInverse);
     if (!mirrored) return;
-    water.visible = false;
+    water.visible = lighthouse.visible = false;
     R.clippingPlanes = above;
     R.toneMapping = THREE.NoToneMapping;
     R.setRenderTarget(mirrorTarget);
@@ -107,7 +107,7 @@ export function createScene(
     R.setRenderTarget(null);
     R.toneMapping = THREE.NeutralToneMapping;
     R.clippingPlanes = [];
-    water.visible = true;
+    water.visible = lighthouse.visible = true;
   }
 
   // ---- day and night are one number, so everything turns together
@@ -127,15 +127,18 @@ export function createScene(
   let nightTo = night;
   let shadowsStale = true;
   const lighthouse = new THREE.Mesh(
-    new THREE.ConeGeometry(2.6, 26, 28, 1, true).translate(0, -13, 0).rotateZ(Math.PI / 2),
+    new THREE.ConeGeometry(1.7, 15, 40, 1, true).translate(0, -7.5, 0).rotateZ(Math.PI / 2),
     new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
       uniforms: { k: { value: 0 } },
-      vertexShader: "varying float a;void main(){a=1.-abs(position.x)/26.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: "varying float a;uniform float k;void main(){gl_FragColor=vec4(1.,.82,.5,pow(max(a,0.),1.8)*.42*k);}",
+      // Faint, and faded along its length and toward its sides, so it reads as lit air and not as a shape.
+      vertexShader:
+        "varying float a;varying vec3 n,v;void main(){a=1.-abs(position.x)/15.;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}",
+      fragmentShader:
+        "varying float a;varying vec3 n,v;uniform float k;void main(){float side=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(1.,.8,.5,pow(max(a,0.),1.5)*pow(side,2.6)*.3*k);}",
     }),
   );
   lighthouse.position.set(8.2, 5.35, 20.4);
@@ -166,13 +169,19 @@ export function createScene(
   let phone = false;
   const drag = { az: 0, to: 0 };
   const hand = { x: 0, y: 0 };
-  const near = { cur: { x: 0, y: 0, z: 0, d: 100, az: 45, el: 30, up: 0 } as Cam, vel: { x: 0, y: 0, z: 0, d: 0, az: 0, el: 0, up: 0 } as Cam, set: false };
+  const near = {
+    cur: { x: 0, y: 0, z: 0, d: 100, az: 45, el: 30, up: 0 } as Cam,
+    vel: { x: 0, y: 0, z: 0, d: 0, az: 0, el: 0, up: 0 } as Cam,
+    set: false,
+  };
 
   function framed(name: string): Cam {
     const v: View = VIEWS[name] ?? VIEWS.town;
     const wide = name === "town" || name === "rooftops" || name === "harbour";
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    const k = phone ? (wide ? 1.9 : 1.75) : Math.max(1, 1.62 / aspect);
+    // Step back on a narrow window, and on a low one so the top sign clears the menu.
+    const low = name === "town" ? Math.max(1, Math.min(1.3, 800 / canvas.clientHeight)) : 1;
+    const k = phone ? (wide ? 1.9 : 1.75) : Math.max(1, 1.62 / aspect) * low;
     return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.17 : 0.2 };
   }
   function wanted(): Cam {
@@ -231,15 +240,27 @@ export function createScene(
     m.name = name;
     return m;
   });
+  // The harbour is reached through its boats, and those move.
+  const targets = boxes.filter((m) => m.name !== "harbour");
+  const boats = boxes.filter((m) => m.name.startsWith("boat"));
   const ray = new THREE.Raycaster();
   const pick = (x: number, y: number) => {
     ray.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), cam);
-    return ray.intersectObjects(boxes)[0]?.object.name ?? null;
+    return ray.intersectObjects(targets)[0]?.object.name ?? null;
   };
   function movePins() {
+    for (const m of boats) {
+      const at = parts[m.name].position;
+      m.position.set(at.x, 2.1, at.z);
+      m.updateMatrixWorld();
+    }
     for (const p of pins) {
-      const [c, s] = PICK[p.name];
-      v3.set(c[0], c[1] + s[1] / 2 + 0.35, c[2]).project(cam);
+      const box = boxes.find((m) => m.name === p.name)!;
+      v3.copy(box.position)
+        .setY(box.position.y + PICK[p.name][1][1] / 2 + 0.35)
+        .project(cam);
+      // Signs stay whole at the edge of a phone.
+      if (phone) v3.x = Math.max(-0.74, Math.min(0.74, v3.x));
       p.el.style.transform = `translate(${(((v3.x + 1) / 2) * canvas.clientWidth).toFixed(1)}px,${(((1 - v3.y) / 2) * canvas.clientHeight).toFixed(1)}px)`;
     }
   }
@@ -247,12 +268,12 @@ export function createScene(
   // ---- size, clock, and a quality step for slow machines
   let ratio = Math.min(devicePixelRatio, 2);
   function resize() {
-    phone = innerWidth < 900;
+    const was = phone;
+    phone = innerWidth < 900 && innerHeight > innerWidth;
+    if (phone !== was) near.set = false;
     R.setPixelRatio(ratio);
     R.setSize(canvas.clientWidth, canvas.clientHeight, false);
     cam.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    near.set = false;
-    invalidate();
   }
   let slow = 0;
   let last = 0;
@@ -307,9 +328,16 @@ export function createScene(
     invalidate();
   };
   document.addEventListener("visibilitychange", wake);
-  const watch = new ResizeObserver(resize);
-  watch.observe(canvas);
+  // Resizing clears the canvas, so draw again before the browser paints. A phone does this whenever its address bar moves.
+  const watch = new ResizeObserver(() => {
+    if (Math.abs(canvas.width - Math.floor(canvas.clientWidth * ratio)) < 2 && Math.abs(canvas.height - Math.floor(canvas.clientHeight * ratio)) < 2)
+      return;
+    resize();
+    cancelAnimationFrame(raf);
+    frame(performance.now());
+  });
   resize();
+  watch.observe(canvas);
 
   return {
     ready: (fn: () => void) => ((first = fn), invalidate()),
@@ -321,6 +349,7 @@ export function createScene(
     act: (name: string, value: string) => (acts.run(name, value), invalidate()),
     night: (on: boolean) => ((nightTo = on ? 1 : 0), invalidate()),
     pins: (list: Pin[]) => ((pins = list), invalidate()),
+    refresh: () => ((shadowsStale = true), invalidate()),
     pick,
     look(x: number, y: number) {
       if (reduced) return;
@@ -338,8 +367,13 @@ export function createScene(
       S.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
-        for (const mat of [m.material].flat()) mat?.dispose();
+        for (const mat of [m.material].flat()) {
+          (mat as THREE.MeshStandardMaterial)?.map?.dispose();
+          mat?.dispose();
+        }
       });
+      boxes.forEach((m) => m.geometry.dispose());
+      sun.dispose();
       mirrorTarget.dispose();
       R.dispose();
     },

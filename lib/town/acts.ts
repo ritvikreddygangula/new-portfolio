@@ -59,7 +59,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   // ---- Veto: a cart comes up the quay to the gate
   const GX = 1.2;
   const gateDown = H[0] + 0.03;
-  const lamp = add(glow("#e9dcc2", 0.13, 0.5), GX, H[0] + 2.42, 11.68);
+  const lamp = add(glow("#e9dcc2", 0.095, 0.5), GX, H[0] + 2.38, 11.8);
   const lampMat = lamp.material as THREE.MeshStandardMaterial;
   const light = (c: string, power: number) => (lampMat.color.set(c), lampMat.emissive.set(c), (lampMat.emissiveIntensity = power));
   const cart = add(
@@ -76,6 +76,52 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     12.75,
   );
   cart.castShadow = true;
+  // The verdict, stamped over the cart: a tick, a cross or a question.
+  const seals = Object.fromEntries(
+    (
+      [
+        ["yes", "#2f8f5b"],
+        ["no", "#c2391f"],
+        ["ask", "#d98a12"],
+      ] as const
+    ).map(([name, ink]) => {
+      const map = picture(192, 192, (c) => {
+        c.fillStyle = "#fffaf0";
+        c.beginPath();
+        c.arc(96, 96, 92, 0, 7);
+        c.fill();
+        c.fillStyle = ink;
+        c.beginPath();
+        c.arc(96, 96, 80, 0, 7);
+        c.fill();
+        c.strokeStyle = c.fillStyle = "#fffaf0";
+        c.lineWidth = 19;
+        c.lineCap = c.lineJoin = "round";
+        c.beginPath();
+        if (name === "yes") [c.moveTo(58, 100), c.lineTo(86, 128), c.lineTo(136, 68)];
+        else if (name === "no") [c.moveTo(66, 66), c.lineTo(126, 126), c.moveTo(126, 66), c.lineTo(66, 126)];
+        else {
+          c.font = "bold 128px Georgia, serif";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText("?", 96, 104);
+        }
+        if (name !== "ask") c.stroke();
+      });
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false }));
+      m.visible = false;
+      cart.add(m);
+      return [name, m];
+    }),
+  );
+  const stamp = (which: string | null) => {
+    for (const [name, m] of Object.entries(seals)) m.visible = name === which;
+    if (which)
+      tween("veto", 0.32, (k) => {
+        seals[which].scale.setScalar(0.62 * (1 + (1 - k) * 0.7));
+        seals[which].position.set(0, 1.25, 0);
+      });
+  };
   const gate = (k: number) => {
     parts.gate.position.y = gateDown + k * 1.62;
     stale();
@@ -89,7 +135,8 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     stale();
   };
   const through = (line: string) => {
-    light("#5fae7b", 2.6);
+    light("#2f9e63", 1.5);
+    stamp("yes");
     say("veto", line);
     tween("veto", 0.55, (k) => gate(ease(k)));
     tween("veto", 1.9, (k) => walk(12.3, 7.4)(ease(k)), undefined, 0.35);
@@ -98,14 +145,17 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   const veto = (what: string) => {
     stop("veto");
     if (what === "approve") return through("You approved it, so the refund goes through.");
-    if (what === "refuse" || what === "block") {
-      light("#cf4a34", 2.8);
-      say("veto", what === "block" ? "Blocked. $900 is over the limit, so the refund never runs." : "You said no. The refund never runs.");
+    if (what === "refuse" || what === "blocked") {
+      gate(0);
+      light("#d8321f", 1.5);
+      stamp("no");
+      say("veto", what === "blocked" ? "Blocked. $900 is over the limit, so the refund never runs." : "You said no. The refund never runs.");
       tween("veto", 0.8, (k) => walk(12.3, 13)(ease(k)), undefined, 0.5);
       return;
     }
     gate(0);
     light("#e9dcc2", 0.5);
+    stamp(null);
     say("veto", "Checking the rules.");
     cart.scale.setScalar(1);
     tween(
@@ -115,9 +165,10 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       () => {
         if (what === "allow") through("Allowed. Looking up an order is safe, so it runs.");
         else if (what === "ask") {
-          light("#e8a63c", 2.8);
+          light("#f0a020", 1.5);
+          stamp("ask");
           say("veto", "Waiting. A $250 refund needs a person to say yes.");
-        } else veto("block");
+        } else veto("blocked");
       },
     );
   };
@@ -214,7 +265,39 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   let leader = 0;
   let alive = [true, true, true];
   let fired = 0;
-  const jobs = Array.from({ length: 7 }, () => ({ m: add(glow("#ffd27a", 0.095, 2.6), 0, -9, 0), from: 0, to: 0, k: 2 }));
+  const parcel = () =>
+    new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.24, 0.24),
+      new THREE.MeshStandardMaterial({ color: "#ffbf4d", emissive: "#ff9a1f", emissiveIntensity: 0.55, roughness: 0.6 }),
+    );
+  const jobs = Array.from({ length: 7 }, () => ({ m: add(parcel(), 0, -9, 0), from: 0, to: 0, k: 2 }));
+  // Smoke over a tower that has gone out, and a soft glow round the one that is lit.
+  const soft = picture(128, 128, (c) => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.35, "rgba(255,255,255,.45)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+  });
+  const puffs = Array.from({ length: 6 }, () => {
+    const m = add(
+      new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: "#6d5f5c", transparent: true, opacity: 0, depthWrite: false })),
+      0,
+      -9,
+      0,
+    );
+    return m;
+  });
+  const aura = add(
+    new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: soft, color: "#ff8a1c", transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false }),
+    ),
+    10.45,
+    H[0] + 4.74,
+    TZ[0],
+  );
+  aura.scale.setScalar(2.1);
   const show = () => {
     beacons.forEach((b, i) => {
       const m = b.material as THREE.MeshStandardMaterial;
@@ -224,10 +307,14 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     });
     halo.position.z = TZ[Math.max(0, leader)];
     halo.intensity = leader < 0 ? 0 : 7;
+    aura.visible = leader >= 0;
+    aura.position.z = halo.position.z;
   };
   show();
   const cut = () => {
     if (leader < 0) return;
+    // One tower is always left standing.
+    if (alive.filter(Boolean).length < 2) return say("forge", "Only one tower is up. Give the others a moment to relight.");
     const gone = leader;
     alive[gone] = false;
     leader = -1;
@@ -247,7 +334,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     );
     tween(
       "back",
-      2.6,
+      4.2,
       () => {},
       () => {
         alive[gone] = true;
@@ -337,12 +424,20 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   ];
   const lift: Record<string, number> = { schoolroof: 0, archiveroof: 0 };
 
+  // A boat answers when its job is pointed at.
+  const wave = [0, 0, 0, 0];
+  const hail = (i: number) => {
+    stop("boat");
+    tween("boat", 1.1, (k) => (wave[i] = Math.sin(k * Math.PI)));
+  };
+
   return {
     beam: () => beam,
     run(name: string, value: string) {
       if (name === "veto") veto(value);
       else if (name === "tagalong") point(value);
       else if (name === "forge") cut();
+      else if (name === "boat") hail(Number(value));
     },
     frame(t: number, dt: number, at: string, goal: Goal) {
       if (tweens.length) {
@@ -395,12 +490,21 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
           H[0] + 4.74 * (1 - k) + 0.15 + Math.sin(k * Math.PI) * 1.5,
           TZ[j.from] + (3.1 - j.to * 1.24 - TZ[j.from]) * k,
         );
+        j.m.rotation.set(k * 4, k * 5, 0);
         if (j.k >= 1) {
           heat[j.to] = 1;
           j.k = 2;
           j.m.position.y = -9;
         }
       }
+      const dark = alive.indexOf(false);
+      puffs.forEach((m, i) => {
+        const k = (t * 0.45 + i / 6) % 1;
+        const mat = m.material as THREE.SpriteMaterial;
+        mat.opacity = dark < 0 || reduced ? 0 : Math.sin(k * Math.PI) * 0.6;
+        if (dark >= 0) m.position.set(10.25 + k * 0.5, H[0] + 4.9 + k * 2, TZ[dark] + Math.sin(i * 4 + k * 3) * 0.2);
+        m.scale.setScalar(0.5 + k * 1.1);
+      });
       kilns.forEach((m, i) => {
         heat[i] = Math.max(0, heat[i] - dt * 0.7);
         (m.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.25 + heat[i] * 3.2;
@@ -463,12 +567,15 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       arrive = toward(arrive, at === "harbour" ? 1 : 0, 0.7);
       DOCKS.forEach(([bx, bz, ry], j) => {
         const g = parts[`boat${j}`];
-        g.position.set(bx, Math.sin(t * 0.9 + j * 2) * 0.05, bz);
+        g.position.set(bx, Math.sin(t * 0.9 + j * 2) * 0.05 + wave[j] * 0.3, bz);
+        g.scale.setScalar(1 + wave[j] * 0.14);
         g.rotation.set(Math.sin(t * 0.7 + j) * 0.03, ry, Math.sin(t * 0.8 + j * 1.7) * 0.025);
       });
       const g = parts.boat3;
-      g.position.set(24.5 - arrive * 1.6, Math.sin(t * 0.9) * 0.06, 10.5 - arrive * 9.6 + Math.sin(t * 0.1) * 0.3);
+      g.position.set(24.5 - arrive * 1.6, Math.sin(t * 0.9) * 0.06 + wave[3] * 0.3, 10.5 - arrive * 9.6 + Math.sin(t * 0.1) * 0.3);
       g.rotation.set(Math.sin(t * 0.7) * 0.04, 2.95 - arrive * 1.05, 0.05 + Math.sin(t * 0.8) * 0.03);
+
+      g.scale.setScalar(1 + wave[3] * 0.14);
 
       beam = toward(beam, goal.to === "contact" && goal.mix > 0.5 ? 0.42 : 0, 3);
     },
