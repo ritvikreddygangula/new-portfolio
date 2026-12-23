@@ -41,6 +41,15 @@ export function Play({ slug }: { slug: string }) {
   const box = useRef<HTMLDivElement>(null);
   const held = useRef(false);
   const [last, setLast] = useState(() => chosen[slug] ?? "");
+  // Until someone has tried a control, it stirs a little when it comes into view, the way a thing you can press would.
+  const [near, setNear] = useState(false);
+  const [tried, setTried] = useState(() => slug in chosen && chosen[slug] !== "");
+  useEffect(() => {
+    if (!box.current) return;
+    const eye = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { threshold: 0.95 });
+    eye.observe(box.current);
+    return () => eye.disconnect();
+  }, []);
   useEffect(() => void (chosen[slug] = last), [slug, last]);
   // The choices swap under the visitor's finger; keep the keyboard where it was.
   useEffect(() => {
@@ -57,6 +66,7 @@ export function Play({ slug }: { slug: string }) {
     <div
       className="play"
       data-slug={slug}
+      data-stir={(near && (waiting || !tried)) || undefined}
       ref={box}
       onFocus={() => (held.current = true)}
       onBlur={(e) => e.relatedTarget && (held.current = false)}
@@ -65,14 +75,16 @@ export function Play({ slug }: { slug: string }) {
     >
       <p className="play__ask">{waiting ? "Your call" : game.ask}</p>
       <div className="play__moves">
-        {moves.map((m) => (
+        {moves.map((m, i) => (
           <button
             key={m.value}
             type="button"
             className="key"
+            style={{ "--i": i } as React.CSSProperties}
             aria-pressed={game.moves.length > 1 ? last === m.value : undefined}
             onClick={() => {
               setLast(m.value);
+              setTried(true);
               town.act(slug, m.value);
               // On a phone the answer must not land under the menu bar.
               box.current?.scrollIntoView({

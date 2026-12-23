@@ -596,7 +596,8 @@ html:not(.light) .pin__in {
 .play__moves {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 11px 8px;
+  padding-bottom: 3px;
 }
 .key {
   min-height: 46px;
@@ -610,14 +611,51 @@ html:not(.light) .pin__in {
   transition:
     background-color 0.2s,
     color 0.2s,
-    transform 0.25s var(--ease);
+    box-shadow 0.12s,
+    transform 0.12s var(--ease);
+}
+.key:active,
+.key:hover:active {
+  box-shadow: 0 0 0 var(--ink);
+  transform: translateY(3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A quick wiggle, passed along the row, three times at most. It stops for good once one is tried. */
+  .play[data-stir]:not(:hover, :focus-within) .key {
+    animation: stir 4.6s calc(0.9s + var(--i) * 0.13s) 3;
+  }
+}
+@keyframes stir {
+  0%,
+  15%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  2.5% {
+    rotate: -3.5deg;
+    translate: 0 -4px;
+  }
+  5.5% {
+    rotate: 3deg;
+    translate: 0 -3px;
+  }
+  8.5% {
+    rotate: -2deg;
+    translate: 0 -1px;
+  }
+  11.5% {
+    rotate: 1deg;
+    translate: 0 0;
+  }
 }
 @media (hover: hover) {
   .key:hover {
     border-color: var(--clay);
     background: var(--card);
     color: var(--clay);
-    transform: translateY(-2px);
+    box-shadow: 0 4px 0 var(--clay);
+    transform: translateY(-1px);
   }
 }
 /* Two rows are kept whether or not they are used, so nothing jumps when the choices change. */
@@ -717,6 +755,8 @@ html:not(.light) .pin__in {
 .job summary {
   scroll-margin: 96px 0;
 }
+  /* A raised edge, so it looks like something that goes down when pressed. */
+  box-shadow: 0 3px 0 var(--ink);
 .job__yc {
   position: relative;
 }
@@ -740,6 +780,8 @@ html:not(.light) .pin__in {
 .job > .job__proof:last-child {
   padding-bottom: 13px;
 }
+  box-shadow: 0 0 0 var(--ink);
+  transform: translateY(3px);
 .job__head {
   display: flex;
   align-items: center;
