@@ -24,17 +24,22 @@ const TERMS = ["top", "bottom", "two"];
 
 let lastPlace = 0;
 
+let boatOpened: HTMLDetailsElement | null = null;
+
 /** Opens a job in the list and marks it, so the list answers when its boat is clicked. */
 function openJob(i: string) {
   const row = document.querySelector<HTMLElement>(`[data-boat="${i}"]`);
   const more = row?.querySelector("details");
+  // One boat, one open job. Jobs the visitor opened by hand are left alone.
+  if (boatOpened && boatOpened !== more) boatOpened.open = false;
+  boatOpened = more && !more.open ? more : null;
   if (more) more.open = true;
   row?.animate([{ backgroundColor: "var(--lift)" }, { backgroundColor: "var(--lift)", offset: 0.6 }, { backgroundColor: "transparent" }], {
     duration: 1800,
     delay: town.get().view === "harbour" ? 0 : 700,
   });
   // On a phone the row can be further down than the screen shows.
-  if (row && town.get().view === "harbour") row.scrollIntoView({ block: "nearest", behavior: "auto" });
+  if (row && town.get().view === "harbour") (row.querySelector("summary") ?? row).scrollIntoView({ block: "nearest", behavior: "auto" });
 }
 
 /** Works out which two stops the reader is between, and how far along. */

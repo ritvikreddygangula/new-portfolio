@@ -26,14 +26,22 @@ const GAMES: Record<string, { ask: string; moves: Move[]; note?: string }> = {
   forge: { ask: "Break it", moves: [{ label: "Put out the lit tower", value: "cut" }], note: "One tower is lit and hands out the work." },
 };
 
+// Remembered between the walk and the project page, like the picture itself.
+const chosen: Record<string, string> = {};
+
 /** The controls for a building. The picture acts it out; the line below says what happened. */
 export function Play({ slug }: { slug: string }) {
   const said = useTown((s) => s.said[slug]);
   const game = GAMES[slug];
+  // The gate was put back to waiting, so no choice is current any more.
+  useEffect(() => {
+    if (said === "") setLast("");
+  }, [said]);
   const waiting = slug === "veto" && !!said?.startsWith("Waiting");
   const box = useRef<HTMLDivElement>(null);
   const held = useRef(false);
-  const [last, setLast] = useState("");
+  const [last, setLast] = useState(() => chosen[slug] ?? "");
+  useEffect(() => void (chosen[slug] = last), [slug, last]);
   // The choices swap under the visitor's finger; keep the keyboard where it was.
   useEffect(() => {
     if (held.current && document.activeElement === document.body) box.current?.querySelector("button")?.focus({ preventScroll: true });
@@ -78,7 +86,7 @@ export function Play({ slug }: { slug: string }) {
         ))}
       </div>
       <p className="play__said" role="status">
-        {said ?? game.note ?? ""}
+        {said || game.note || ""}
       </p>
     </div>
   );
