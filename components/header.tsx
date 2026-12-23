@@ -5,24 +5,32 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { nav, projects, site } from "@/data/site";
-import { town, useTown } from "@/lib/town/store";
+import { goTo, useTown } from "@/lib/town/store";
 
-const VIEW_OF: Record<string, string> = { work: "veto", experience: "harbour", about: "about", contact: "contact" };
 const HOME_OF: Record<string, string> = { town: "", harbour: "experience", about: "about", contact: "contact" };
 
 /** Same-page links fly the camera straight there; from a project page they are plain links. */
-export function StopLink({ id, className, children, onGo }: { id: string; className?: string; children: React.ReactNode; onGo?: () => void }) {
+export function StopLink({
+  id,
+  className,
+  children,
+  onGo,
+  here,
+}: {
+  id: string;
+  className?: string;
+  children: React.ReactNode;
+  onGo?: () => void;
+  here?: boolean;
+}) {
   return (
     <Link
       href={`/#${id}`}
       className={className}
+      aria-current={here || undefined}
       onClick={(e) => {
         onGo?.();
-        const el = document.getElementById(id);
-        if (!el || e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        history.pushState(null, "", `/#${id}`);
-        town.jump(VIEW_OF[id] ?? "town", el);
+        goTo(e, id);
       }}
     >
       {children}
@@ -33,6 +41,8 @@ export function StopLink({ id, className, children, onGo }: { id: string; classN
 function ThemeButton() {
   const [light, setLight] = useState(true);
   useEffect(() => setLight(document.documentElement.classList.contains("light")), []);
+  // The browser's own bar follows the town, not the system setting.
+  useEffect(() => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f6ead8" : "#17233f"), [light]);
   const turn = () => {
     const next = !light;
     document.documentElement.classList.toggle("light", next);
@@ -42,8 +52,24 @@ function ThemeButton() {
     setLight(next);
   };
   return (
-    <button type="button" className="orb" onClick={turn} aria-label={light ? "Turn the town to night" : "Turn the town to day"} title={light ? "Night" : "Day"}>
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <button
+      type="button"
+      className="orb"
+      onClick={turn}
+      aria-label={light ? "Turn the town to night" : "Turn the town to day"}
+      title={light ? "Night" : "Day"}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         {light ? (
           <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" />
         ) : (
@@ -67,22 +93,26 @@ export function Header() {
   return (
     <>
       <header className="top">
-        <Link className="sign" href="/" aria-label={`${site.shortName}, back to the whole town`} onClick={(e) => {
-          if (path !== "/") return;
-          e.preventDefault();
-          history.pushState(null, "", "/");
-          town.jump("town", document.getElementById("town")!);
-        }}>
+        <Link className="sign" href="/" aria-label={`${site.shortName}, back to the whole town`} onClick={(e) => goTo(e, "town")}>
           {site.shortName}
         </Link>
         <nav className="bar" aria-label="Main">
           {nav.map((n) => (
-            <StopLink key={n.id} id={n.id} className={here === n.id ? "bar__link is-here" : "bar__link"}>
+            <StopLink key={n.id} id={n.id} here={here === n.id} className={here === n.id ? "bar__link is-here" : "bar__link"}>
               {n.name}
             </StopLink>
           ))}
           <button type="button" className="bar__map" onClick={() => map.current?.showModal()} aria-haspopup="dialog">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="m3.5 6.5 5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2ZM9 4.500v13M15 6.500v13" />
             </svg>
             Map
@@ -106,7 +136,7 @@ export function Header() {
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile" onClick={close} aria-current={path === `/work/${p.slug}` ? "page" : undefined}>
                   <span className="tile__pic">
-                    <Image src={`/town/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 260px" />
+                    <Image src={`/town/day/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 260px" />
                   </span>
                   <b>{p.title}</b>
                   <i>{p.place}</i>
@@ -115,11 +145,21 @@ export function Header() {
             ))}
           </ul>
           <div className="map__foot">
-            <StopLink id="experience" onGo={close}>Experience</StopLink>
-            <StopLink id="about" onGo={close}>About</StopLink>
-            <StopLink id="contact" onGo={close}>Contact</StopLink>
-            <a href={site.resume} target="_blank" rel="noopener noreferrer">Resume</a>
-            <a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <StopLink id="experience" onGo={close}>
+              Experience
+            </StopLink>
+            <StopLink id="about" onGo={close}>
+              About
+            </StopLink>
+            <StopLink id="contact" onGo={close}>
+              Contact
+            </StopLink>
+            <a href={site.resume} target="_blank" rel="noopener noreferrer">
+              Resume
+            </a>
+            <a href={site.github.href} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
           </div>
         </div>
       </dialog>

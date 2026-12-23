@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { town, useTown } from "@/lib/town/store";
 
 type Move = { label: string; value: string };
@@ -29,15 +30,43 @@ const GAMES: Record<string, { ask: string; moves: Move[]; note?: string }> = {
 export function Play({ slug }: { slug: string }) {
   const said = useTown((s) => s.said[slug]);
   const game = GAMES[slug];
+  const waiting = slug === "veto" && !!said?.startsWith("Waiting");
+  const box = useRef<HTMLDivElement>(null);
+  const held = useRef(false);
+  // The choices swap under the visitor's finger; keep the keyboard where it was.
+  useEffect(() => {
+    if (held.current && document.activeElement === document.body) box.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [waiting]);
   if (!game) return null;
-  const waiting = slug === "veto" && said?.startsWith("Waiting");
-  const moves = waiting ? [{ label: "Approve it", value: "approve" }, { label: "Refuse", value: "refuse" }] : game.moves;
+  const moves = waiting
+    ? [
+        { label: "Approve it", value: "approve" },
+        { label: "Refuse", value: "refuse" },
+      ]
+    : game.moves;
   return (
-    <div className="play" role="group" aria-label={game.ask}>
+    <div
+      className="play"
+      data-slug={slug}
+      ref={box}
+      onFocus={() => (held.current = true)}
+      onBlur={(e) => e.relatedTarget && (held.current = false)}
+      role="group"
+      aria-label={game.ask}
+    >
       <p className="play__ask">{waiting ? "Your call" : game.ask}</p>
       <div className="play__moves">
         {moves.map((m) => (
-          <button key={m.value} type="button" className="key" onClick={() => town.act(slug, m.value)}>
+          <button
+            key={m.value}
+            type="button"
+            className="key"
+            onClick={() => {
+              town.act(slug, m.value);
+              // On a phone the answer must not land under the menu bar.
+              box.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+            }}
+          >
             {m.label}
           </button>
         ))}

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { projects } from "@/data/site";
-import { town, useTown } from "@/lib/town/store";
+import { experiences, incomingExperience, projects } from "@/data/site";
+import { goTo, town, useTown } from "@/lib/town/store";
 import type { TownScene } from "@/lib/town/scene";
 
 const SECTIONS: Record<string, string> = { harbour: "experience", about: "about", contact: "contact" };
@@ -11,9 +11,13 @@ const PINS = [
   ...projects.map((p) => ({ name: p.slug, title: p.pin ?? p.title, note: p.place, href: `/work/${p.slug}` })),
   { name: "harbour", title: "Experience", note: "The harbour", href: "/#experience" },
   { name: "about", title: "About me", note: "The house", href: "/#about" },
+  ...[...experiences, incomingExperience].map((e, i) => ({ name: `boat${i}`, title: e.company, note: e.period, href: "/#experience" })),
   { name: "contact", title: "Say hello", note: "The lighthouse", href: "/#contact" },
 ];
+const MAIN = new Set(["veto", "tagalong", "forge", "harbour", "about", "contact"]);
 const TERMS = ["top", "bottom", "two"];
+
+let lastPlace = 0;
 
 /** Works out which two stops the reader is between, and how far along. */
 function readScroll() {
@@ -40,7 +44,7 @@ export function Town() {
   const view = useTown((s) => s.view);
   const live = useTown((s) => s.live);
   const [over, setOver] = useState<string | null>(null);
-  const slug = path.startsWith("/work/") ? path.split("/")[2] : null;
+  const slug = projects.find((p) => path === `/work/${p.slug}`)?.slug ?? null;
   const place = useRef(slug);
   place.current = slug;
 
@@ -82,14 +86,22 @@ export function Town() {
       town.detach();
       town.fail();
     };
+    const found = () => {
+      const s = scene.current;
+      if (!s) return;
+      s.refresh();
+      town.attach(s.act);
+    };
     const el = canvas.current;
     el?.addEventListener("webglcontextlost", lost);
+    el?.addEventListener("webglcontextrestored", found);
     return () => {
       gone = true;
       clearTimeout(id);
       worker?.terminate();
       themed.disconnect();
       el?.removeEventListener("webglcontextlost", lost);
+      el?.removeEventListener("webglcontextrestored", found);
       town.detach();
       scene.current?.dispose();
       scene.current = null;
@@ -99,20 +111,30 @@ export function Town() {
   // ---- the page tells the camera where to stand
   useEffect(() => {
     let raf = 0;
+    let flying: string | null = null;
     const tell = () => {
       raf = 0;
-      const { jump } = town.get();
+      const { jump, returning } = town.get();
+      if (location.pathname === "/" && !returning) lastPlace = scrollY;
       const goal = slug ? { from: slug, to: slug, mix: 0 } : jump ? { from: jump, to: jump, mix: 0 } : readScroll();
       scene.current?.go(goal);
       town.view(goal.mix > 0.5 ? goal.to : goal.from);
     };
-    const later = () => {
+    const later = (e?: Event) => {
+      if (e?.type === "scroll") {
+        setOver(null);
+      }
       if (!raf) raf = requestAnimationFrame(tell);
     };
     tell();
     addEventListener("scroll", later, { passive: true });
     addEventListener("resize", later);
-    const off = town.on(() => town.get().jump && later());
+    const off = town.on(() => {
+      if (town.get().jump !== flying) {
+        flying = town.get().jump;
+        later();
+      }
+    });
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener("scroll", later);
@@ -121,25 +143,40 @@ export function Town() {
     };
   }, [slug, live]);
 
+  // ---- coming back out of a building returns the visitor to where they went in
+  useEffect(() => {
+    if (slug || !town.get().returning) return;
+    town.returned();
+    scrollTo({ top: lastPlace, behavior: "instant" });
+  }, [slug]);
+
   // ---- hands on the picture: hover to name a place, click to go there, drag to look round
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
     let down: { x: number; y: number; far: number } | null = null;
     let term = 0;
-    const visit = (name: string) => {
+    const visit = (name: string, e: PointerEvent) => {
       const here = town.get().view;
       if (name === here && name === "forge") return town.act("forge", "cut");
       if (name === here && name === "tagalong") return town.act("tagalong", TERMS[term++ % 3]);
       if (name === here && name === "veto") return town.act("veto", ["allow", "ask", "block"][term++ % 3]);
       if (name === place.current) return;
       const pin = PINS.find((p) => p.name === name);
-      const target = SECTIONS[name] && document.getElementById(SECTIONS[name]);
-      if (target) town.jump(name, target);
-      else if (pin) router.push(pin.href);
+      if (name.startsWith("boat")) {
+        // A boat opens its own job.
+        scene.current?.act("boat", name.slice(4));
+        const row = document.querySelector(`[data-boat="${name.slice(4)}"] details`);
+        if (row) (row as HTMLDetailsElement).open = true;
+        if (here === "harbour") return;
+        if (goTo(e, "experience")) return;
+      }
+      if (SECTIONS[name] && goTo(e, SECTIONS[name])) return;
+      if (pin) router.push(pin.href);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "mouse") scene.current?.look((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+      if (down && !e.buttons) down = null;
       if (down) {
         const dx = e.clientX - down.x;
         down.x = e.clientX;
@@ -153,18 +190,28 @@ export function Town() {
       setOver(name);
     };
     const press = (e: PointerEvent) => {
+      if (e.button !== 0 || e.ctrlKey) return;
       down = { x: e.clientX, y: e.clientY, far: 0 };
       el.style.cursor = "grabbing";
     };
     const lift = (e: PointerEvent) => {
       if (down && down.far <= 6 && Math.abs(e.clientY - down.y) < 8 && e.type === "pointerup") {
         const name = scene.current?.pick(e.clientX, e.clientY);
-        if (name) visit(name);
+        if (name) visit(name, e);
       }
       down = null;
       el.style.cursor = "grab";
     };
     const leave = () => setOver(null);
+    // Pointing at a job makes its boat answer.
+    let hailed: Element | null = null;
+    const hail = (e: Event) => {
+      const row = (e.target as Element).closest?.("[data-boat]") ?? null;
+      if (row && row !== hailed) scene.current?.act("boat", (row as HTMLElement).dataset.boat!);
+      hailed = row;
+    };
+    document.addEventListener("pointerover", hail);
+    document.addEventListener("focusin", hail);
     el.addEventListener("pointerdown", press);
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerup", lift);
@@ -176,6 +223,8 @@ export function Town() {
       removeEventListener("pointerup", lift);
       removeEventListener("pointercancel", lift);
       document.removeEventListener("pointerleave", leave);
+      document.removeEventListener("pointerover", hail);
+      document.removeEventListener("focusin", hail);
     };
   }, [router]);
 
@@ -188,10 +237,14 @@ export function Town() {
   return (
     <>
       <div className="town" data-live={live}>
-        <picture aria-hidden="true">
-          <source media="(max-width: 899px)" srcSet={`/town/${still}-phone.webp`} />
-          <img className="town__still" src={`/town/${still}.webp`} alt="" width={1600} height={1000} fetchPriority="high" />
-        </picture>
+        {/* As backgrounds, so only the one that shows is ever fetched. */}
+        {["day", "night"].map((time) => (
+          <div
+            key={time}
+            className={`town__still town__still--${time}`}
+            style={{ "--wide": `url(/town/${time}/${still}.webp)`, "--tall": `url(/town/${time}/${still}-phone.webp)` } as React.CSSProperties}
+          />
+        ))}
         <canvas ref={canvas} aria-hidden="true" />
       </div>
       <nav className="pins" aria-label="Places in the town" data-wide={wide || undefined} data-live={live}>
@@ -202,13 +255,14 @@ export function Town() {
             ref={(el) => void (pins.current[i] = el)}
             className="pin"
             data-over={over === p.name || undefined}
+            data-minor={MAIN.has(p.name) ? undefined : true}
+            data-boat-sign={p.name.startsWith("boat") || undefined}
             data-here={view === p.name || undefined}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              if (SECTIONS[p.name] && goTo(e, SECTIONS[p.name])) return;
               e.preventDefault();
-              const target = SECTIONS[p.name] && document.getElementById(SECTIONS[p.name]);
-              if (target) town.jump(p.name, target);
-              else router.push(p.href);
+              router.push(p.href);
             }}
           >
             <span className="pin__in">

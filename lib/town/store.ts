@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from "react";
 
 /** The one place the page and the picture talk to each other. */
-type State = { view: string; live: "loading" | "ready" | "none"; said: Record<string, string>; jump: string | null };
+type State = { view: string; live: "loading" | "ready" | "none"; said: Record<string, string>; jump: string | null; returning: boolean };
 type Act = (name: string, value: string) => void;
 
-let state: State = { view: "town", live: "loading", said: {}, jump: null };
+let state: State = { view: "town", live: "loading", said: {}, jump: null, returning: false };
 let act: Act | null = null;
 const queue: [string, string][] = [];
+let release: (() => void) | null = null;
 const ears = new Set<() => void>();
 
 const set = (next: Partial<State>) => {
@@ -32,6 +33,8 @@ export const town = {
   on: (f: () => void) => (ears.add(f), () => void ears.delete(f)),
   view: (view: string) => state.view !== view && set({ view }),
   say: (name: string, text: string) => set({ said: { ...state.said, [name]: text } }),
+  goBack: () => set({ returning: true }),
+  returned: () => set({ returning: false }),
   attach(fn: Act) {
     act = fn;
     set({ live: "ready" });
@@ -50,19 +53,26 @@ export const town = {
     } else town.say(name, PLAIN[`${name}:${value}`] ?? "");
   },
   /** Go straight to a stop: the camera flies there without visiting everything in between. */
-  jump(view: string, el: Element) {
+  jump(view: string, el: HTMLElement) {
+    release?.();
     set({ jump: view });
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: (el as HTMLElement).offsetHeight > innerHeight ? "start" : "center" });
-    let done = 0;
-    const end = () => {
-      if (done) return;
-      done = 1;
-      removeEventListener("scrollend", end);
+    el.scrollIntoView({ behavior: calm ? "instant" : "smooth", block: el.offsetHeight > innerHeight ? "start" : "center" });
+    // Whoever is using a keyboard or a screen reader arrives too.
+    el.focus({ preventScroll: true });
+    const timer = setTimeout(() => release?.(), 1600);
+    // A hand on the page beats the flight: stop where we are.
+    const end = (e: Event) => {
+      if (e.type !== "scrollend") scrollTo({ top: scrollY, behavior: "instant" });
+      release?.();
+    };
+    release = () => {
+      release = null;
+      clearTimeout(timer);
+      for (const e of ["scrollend", "wheel", "touchstart", "keydown"]) removeEventListener(e, end);
       set({ jump: null });
     };
-    addEventListener("scrollend", end);
-    setTimeout(end, 1600);
+    for (const e of ["scrollend", "wheel", "touchstart", "keydown"]) addEventListener(e, end, { passive: true });
   },
 };
 
@@ -70,6 +80,20 @@ export function useTown<T>(pick: (s: State) => T): T {
   return useSyncExternalStore(
     town.on,
     () => pick(state),
-    () => pick({ view: "town", live: "loading", said: {}, jump: null }),
+    () => pick({ view: "town", live: "loading", said: {}, jump: null, returning: false }),
   );
+}
+
+/** The camera view that belongs to each part of the home page. */
+const VIEW_OF: Record<string, string> = { town: "town", work: "veto", more: "rooftops", experience: "harbour" };
+
+/** One way of moving around the home page, shared by the menu, the signs, the dots and the map. Returns false if it is not for us. */
+export function goTo(e: { preventDefault(): void; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }, id: string) {
+  const el = document.getElementById(id);
+  if (!el || e.metaKey || e.ctrlKey || e.shiftKey) return false;
+  e.preventDefault();
+  const url = id === "town" ? "/" : `/#${id}`;
+  if (location.pathname + location.hash !== url) history.pushState(null, "", url);
+  town.jump(VIEW_OF[id] ?? id, el);
+  return true;
 }
