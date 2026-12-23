@@ -274,6 +274,18 @@ html:not(.light) .pin__in {
   padding: 16px var(--edge);
   pointer-events: none;
 }
+/* A little sky behind the signature, for the views where rooftops reach the top of the window. */
+.top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: min(26rem, 72vw);
+  height: 150px;
+  background: radial-gradient(100% 100% at 0 0, var(--sky) 25%, transparent);
+  opacity: 0.92;
+  pointer-events: none;
+}
 .top > * {
   pointer-events: auto;
 }
@@ -283,11 +295,14 @@ html:not(.light) .pin__in {
   line-height: 1;
   color: var(--ink);
   text-decoration: none;
-  padding: 7px 22px 1px 18px;
-  margin-left: -18px;
-  border-radius: 99px;
-  background: var(--card);
-  box-shadow: 0 8px 28px rgb(60 36 20 / 0.16);
+  padding: 7px 14px 1px 0;
+  /* No plate behind it, only a breath of sky so it still reads over rooftops. */
+  text-shadow:
+    0 0 3px var(--sky),
+    0 0 8px var(--sky),
+    0 0 8px var(--sky),
+    0 0 20px var(--sky),
+    0 0 20px var(--sky);
   transition: transform 0.4s var(--ease);
 }
 .sign:hover {
@@ -1381,7 +1396,6 @@ summary::-webkit-details-marker {
     padding: 5px 11px 6px;
   }
   .sign {
-    margin-left: -6px;
     font-size: 2.2rem;
   }
   .stop {
