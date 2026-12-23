@@ -63,10 +63,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#17233f" },
-    { media: "(prefers-color-scheme: light)", color: "#f6ead8" },
-  ],
+  themeColor: "#f6ead8",
 };
 
 // Runs before first paint: day unless the visitor chose night last time.
@@ -98,10 +95,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Analytics />
       </body>
     </html>

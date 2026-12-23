@@ -24,7 +24,7 @@ export default function Home() {
     <>
       <Rail stops={stops} />
 
-      <section id="town" className="stop stop--open" data-view="town">
+      <section id="town" tabIndex={-1} className="stop stop--open" data-view="town">
         <div className="hello">
           <h1>
             Ritvik Reddy <br />
@@ -45,7 +45,7 @@ export default function Home() {
       </section>
 
       {stars.map((p, i) => (
-        <section key={p.slug} id={i ? p.slug : "work"} className="stop" data-view={p.slug} aria-labelledby={`t-${p.slug}`}>
+        <section key={p.slug} id={i ? p.slug : "work"} tabIndex={-1} className="stop" data-view={p.slug} aria-labelledby={`t-${p.slug}`}>
           <article className="card">
             <p className="card__place">{p.place}</p>
             <h2 id={`t-${p.slug}`}>{p.title}</h2>
@@ -63,7 +63,7 @@ export default function Home() {
         </section>
       ))}
 
-      <section id="more" className="stop" data-view="rooftops" aria-labelledby="t-more">
+      <section id="more" tabIndex={-1} className="stop" data-view="rooftops" aria-labelledby="t-more">
         <div className="card card--wide">
           <h2 id="t-more">Six more doors</h2>
           <ul className="doors">
@@ -71,7 +71,7 @@ export default function Home() {
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile">
                   <span className="tile__pic">
-                    <Image src={`/town/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 220px" />
+                    <Image src={`/town/day/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 220px" />
                   </span>
                   <b>{p.title}</b>
                   <i>{p.place}</i>
@@ -82,41 +82,63 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="experience" className="stop" data-view="harbour" aria-labelledby="t-exp">
+      <section id="experience" tabIndex={-1} className="stop" data-view="harbour" aria-labelledby="t-exp">
         <div className="card">
           <p className="card__place">The harbour</p>
           <h2 id="t-exp">Where I’ve worked</h2>
           <ol className="jobs">
-            <li className="job">
+            <li className="job" data-boat="3">
               <div className="job__head">
                 <Image src={incomingExperience.logo} alt="" width={36} height={36} />
                 <h3>
-                  <a href={incomingExperience.url} target="_blank" rel="noopener noreferrer">{incomingExperience.company}</a>
+                  <a href={incomingExperience.url} target="_blank" rel="noopener noreferrer">
+                    {incomingExperience.company}
+                  </a>{" "}
+                  <a className="job__yc" href={incomingExperience.yc.href} target="_blank" rel="noopener noreferrer">
+                    {incomingExperience.yc.label}
+                  </a>
                 </h3>
                 <p>{incomingExperience.period}</p>
               </div>
-              <p className="job__proof">Still sailing in. Software engineering intern, starting January.</p>
+              <p className="job__proof">{incomingExperience.title}</p>
+              <p className="job__proof">
+                <b>Still sailing in.</b> Starts in January.
+              </p>
             </li>
-            {experiences.map((e) => (
-              <li className="job" key={e.company}>
+            {experiences.map((e, i) => (
+              <li className="job" data-boat={i} key={e.company}>
                 <details>
                   <summary>
                     <span className="job__head">
-                      {e.logo ? <Image src={e.logo} alt="" width={36} height={36} /> : <span className="job__mark" aria-hidden="true">GH</span>}
-                      <span className="job__name" role="heading" aria-level={3}>{e.company}</span>
+                      {e.logo ? (
+                        <Image src={e.logo} alt="" width={36} height={36} />
+                      ) : (
+                        <span className="job__mark" aria-hidden="true">
+                          GH
+                        </span>
+                      )}
+                      <span className="job__name" role="heading" aria-level={3}>
+                        {e.company}
+                      </span>
                       <span className="job__when">{e.period}</span>
                     </span>
+                    <span className="job__proof">{e.title}</span>
                     <span className="job__proof">
                       <b>{e.proof.value}</b> {e.proof.label}
                     </span>
                   </summary>
                   <div className="job__more">
-                    <p>{e.title}, {e.location}. {e.summary}</p>
+                    <p>
+                      {e.summary} {e.location}.
+                    </p>
                     <ul>
                       {e.achievements.map((a) => (
-                        <li key={a}><Rich text={a} /></li>
+                        <li key={a}>
+                          <Rich text={a} />
+                        </li>
                       ))}
                     </ul>
+                    <p className="made">{e.stack.join(", ")}.</p>
                   </div>
                 </details>
               </li>
@@ -125,7 +147,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="about" className="stop" data-view="about" aria-labelledby="t-about">
+      <section id="about" tabIndex={-1} className="stop" data-view="about" aria-labelledby="t-about">
         <div className="card">
           <div className="me">
             <Image className="me__pic" src="/headshot.webp" alt="Ritvik, smiling, in front of a garden pool" width={300} height={375} sizes="200px" />
@@ -139,12 +161,18 @@ export default function Home() {
             {about.facts.map((f) => (
               <div key={f.term}>
                 <dt>{f.term}</dt>
-                <dd>{f.detail}</dd>
+                <dd>
+                  {f.detail}
+                  {f.term === "Certified" ? <Image src="/certifications/aws-ccp-badge.png" alt="" width={44} height={44} /> : null}
+                </dd>
               </div>
             ))}
           </dl>
           <p>
-            {about.now.line} <a className="link" href={about.now.hello.href}>{about.now.hello.label}</a>
+            {about.now.line}{" "}
+            <a className="link" href={about.now.hello.href}>
+              {about.now.hello.label}
+            </a>
           </p>
           <details className="more">
             <summary>What I build with</summary>
@@ -160,7 +188,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="stop stop--last" data-view="contact" aria-labelledby="t-contact">
+      <section id="contact" tabIndex={-1} className="stop stop--last" data-view="contact" aria-labelledby="t-contact">
         <div className="card">
           <p className="card__place">The lighthouse</p>
           <h2 id="t-contact">{contact.heading}</h2>
@@ -176,10 +204,18 @@ export default function Home() {
             <ContactForm endpoint={site.formEndpoint} />
           </details>
           <p className="ends">
-            <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href={site.github.href} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={site.x.href} target="_blank" rel="noopener noreferrer">X</a>
-            <a href={site.resume} target="_blank" rel="noopener noreferrer">Resume</a>
+            <a href={site.linkedin.href} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href={site.github.href} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            <a href={site.x.href} target="_blank" rel="noopener noreferrer">
+              X
+            </a>
+            <a href={site.resume} target="_blank" rel="noopener noreferrer">
+              Resume
+            </a>
           </p>
         </div>
       </section>

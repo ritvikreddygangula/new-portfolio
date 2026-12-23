@@ -10,9 +10,9 @@ export const site = {
     "Software engineer and computer science student at Arizona State University, building backend systems that survive failure and the AI agents that run on them.",
   email: "ritvikreddygangula@gmail.com",
   resume: "https://drive.google.com/file/d/1Cftg989Ngyrtr3NPd3cSpAB34iSJRukc/view?usp=sharing",
-  github: { label: "github.com/ritvikreddygangula", href: "https://github.com/ritvikreddygangula" },
-  linkedin: { label: "linkedin.com/in/gritvik", href: "https://linkedin.com/in/gritvik" },
-  x: { label: "x.com/ritvikreddyg", href: "https://x.com/ritvikreddyg" },
+  github: { href: "https://github.com/ritvikreddygangula" },
+  linkedin: { href: "https://linkedin.com/in/gritvik" },
+  x: { href: "https://x.com/ritvikreddyg" },
   formEndpoint: "https://formspree.io/f/mvgrqndk",
 };
 
@@ -52,7 +52,6 @@ export type Experience = {
   // The one result worth reading first.
   proof: { value: string; label: string };
   summary: string;
-  highlights: string[];
   // Wrap a result in **double asterisks** to set it in the strong ink.
   achievements: string[];
   stack: string[];
@@ -63,9 +62,8 @@ export const incomingExperience = {
   company: "Clipboard Health",
   yc: { label: "YC 17", href: "https://www.ycombinator.com/companies/clipboard" },
   logo: "/logos/clipboard-health.png",
-  title: "Incoming Software Engineering Intern",
+  title: "Software Engineering Intern",
   period: "Jan 2027",
-  startDate: "2027-01",
   url: "https://www.clipboard.com/",
 };
 
@@ -78,9 +76,7 @@ export const experiences: Experience[] = [
     location: "Chicago, IL",
     period: "Jun to Aug 2026",
     proof: { value: "560+ hours", label: "of team time saved every quarter" },
-    summary:
-      "A $96B AUM investment firm. I built a RAG service on Azure OpenAI and backend services for client-facing platforms.",
-    highlights: ["560+ team hours saved per quarter", "730+ clients served", "1.5s median retrieval"],
+    summary: "A $96B AUM investment firm. I built a RAG service on Azure OpenAI and backend services for client-facing platforms.",
     achievements: [
       "Engineered a RAG service in C#/.NET on Azure OpenAI (GPT-4o) that drafts client reports grounded in research documents via hybrid retrieval (Azure AI Search, **1.5s** median retrieval latency), covering **500+ portfolios** and saving **560+ team hours per quarter**",
       "Built production backend services for an in-house document portal replacing a third-party platform, using ASP.NET Core Web API, EF Core, and SQL Server, with client-scoped RBAC and SAS-based downloads from Azure Blob Storage, serving **730+ clients** and **500K+ migrated documents**, tested with xUnit and Cypress E2E",
@@ -98,7 +94,6 @@ export const experiences: Experience[] = [
     proof: { value: "25+ hours", label: "saved every week" },
     summary:
       "Automated data enrichment and quality validation pipelines using Python and GPT, improving dataset reliability across analytics workflows.",
-    highlights: ["25+ hours saved per week", "~40% more accurate data"],
     achievements: [
       "Improved dataset accuracy by **~40%** through automated validation and consistency checks",
       "Reduced manual data processing by **35%+** by streamlining Google Sheets-based workflows",
@@ -113,9 +108,7 @@ export const experiences: Experience[] = [
     location: "Hyderabad, India",
     period: "May to Aug 2024",
     proof: { value: "3.4 → 0.8 s", label: "first render of a 5,000-record permit history" },
-    summary:
-      "Backend APIs and a fast React frontend for a civic permit portal used by 15,000+ citizens and officers.",
-    highlights: ["75% faster reads", "3.4s → 0.8s render", "65% fewer search calls"],
+    summary: "Backend APIs and a fast React frontend for a civic permit portal used by 15,000+ citizens and officers.",
     achievements: [
       "Built cursor-based pagination on DynamoDB (LastEvaluatedKey) and a React frontend with debounced search and react-window virtualization, cutting search API calls by **65%** and initial render of 5K+ record permit histories from **3.4s to 0.8s**",
       "Replaced full-table scans on a 50K+ record permit table with key-based queries by redesigning the DynamoDB partition and sort keys and adding a status GSI, cutting average read latency **75%** (400ms to 100ms, CloudWatch)",
@@ -138,7 +131,6 @@ export type Project = {
   proof?: { value: string; label: string };
   date: string;
   description: string;
-  highlights: string[];
   technologies: string[];
   achievements: string[];
   github?: string;
@@ -149,8 +141,6 @@ export type Project = {
   youtube?: { id: string; poster: string };
   // A short clip shown in the detail view.
   clip?: { src: string; poster: string };
-  // The description only repeats the line, so the page leaves it out.
-  short?: boolean;
 };
 
 export const projects: Project[] = [
@@ -164,7 +154,6 @@ export const projects: Project[] = [
     date: "December 2026",
     description:
       "A firewall for AI agent tool calls. Before a tool runs, Veto checks the call against rules you write and answers allow, ask a person, or block, with every reason.",
-    highlights: ["1,500 checks/s", "p99 under 4.4 ms", "No LLM decides"],
     technologies: ["Python", "FastAPI", "CEL", "PostgreSQL", "MCP", "Docker", "Astro"],
     achievements: [
       "Policies are CEL expressions in YAML that can read the whole run: block a refund unless the same order was looked up first, or stop the third identical call",
@@ -186,16 +175,14 @@ export const projects: Project[] = [
     line: "A teacher points and says “this”. A student who can’t see the board hears what it was.",
     proof: { value: "12 → 2 s", label: "to read new writing on the board" },
     date: "November 2026",
-    description:
-      "When a teacher points at the board and says \"this\", a visually impaired student hears the exact term in their earbud.",
-    highlights: ["12s → 2s to read the board", "Near-zero latency whisper", "Built at HackPrinceton"],
+    description: 'When a teacher points at the board and says "this", a visually impaired student hears the exact term in their earbud.',
     technologies: ["TypeScript", "React", "Express", "WebSockets", "MediaPipe", "Claude", "ElevenLabs", "Amazon Transcribe", "Amazon Polly"],
     achievements: [
       "Cut the time for new writing on the board to appear as readable terms from 12 seconds to 2 seconds",
       "Near-zero latency between the teacher pointing and the student hearing the term, because no AI runs while the teacher is pointing",
       "When new writing appears and the board stays still for a second, Claude reads it and returns each term with its position",
       "The camera tracks the teacher's finger, a pointer stick or a laser dot, in the browser",
-      "Speech recognition picks up \"this\", \"that\", \"these\" and \"those\"; the pointed term is spoken from the left or right, depending on where it is on the board",
+      'Speech recognition picks up "this", "that", "these" and "those"; the pointed term is spoken from the left or right, depending on where it is on the board',
       "One camera device at the front; every student listens on their own phone, and each phrase is voiced once on the server and shared",
     ],
     github: "https://github.com/Chinmay1545/TagAlong",
@@ -213,7 +200,6 @@ export const projects: Project[] = [
     date: "August 2026",
     description:
       "A three-agent LangGraph pipeline that turns SEC EDGAR filings into classified, cited findings, served as an MCP server and REST API on AWS.",
-    highlights: ["3-agent LangGraph pipeline", "90% eval gate in CI", "MCP server on AWS"],
     technologies: ["Python", "LangGraph", "MCP", "AWS Lambda", "API Gateway", "SQS", "Step Functions", "Terraform"],
     achievements: [
       "Aligner, Classifier, and Verifier agents; the Verifier retries retrieval once and drops unsupported findings",
@@ -230,12 +216,10 @@ export const projects: Project[] = [
     title: "Forge",
     place: "The foundry",
     scene: "One tower is lit and hands out the work. Put it out and the next one lights.",
-    line: "Runs jobs across a group of workers. When the leader dies, another takes over and every accepted job survives.",
+    line: "Runs jobs across a group of workers. When the leader dies, another takes over. No accepted job was lost in testing.",
     proof: { value: "145 ms", label: "median leader failover, 0 acknowledged jobs lost" },
     date: "January 2026",
-    description:
-      "A distributed job orchestrator in Go with Raft-replicated coordinators, gRPC workers, and a Kafka-backed event log.",
-    highlights: ["16.7 jobs/s", "145 ms leader failover", "0 acknowledged jobs lost"],
+    description: "A distributed job orchestrator in Go with Raft-replicated coordinators, gRPC workers, and a Kafka-backed event log.",
     technologies: ["Go", "gRPC", "Kafka", "Raft", "k3s", "Prometheus", "Grafana"],
     achievements: [
       "3 Raft-replicated coordinators and 25 gRPC workers sustaining 16.7 jobs/s across 1,000 real job submissions",
@@ -256,48 +240,41 @@ export const projects: Project[] = [
     date: "June 2025",
     description:
       "A full-stack AI system that decomposes topics into parallel sub-questions and synthesizes source-backed research reports using a stateful agent workflow.",
-    highlights: ["Parallel LangGraph agents", "Live agent graph UI", "Pinecone memory"],
     technologies: ["Gradio", "CrewAI", "LangGraph", "Python", "AI Agents"],
     achievements: [
-      "Orchestrates planner, researcher, aggregator, critic, and synthesizer agents using LangGraph with parallel execution",
-      "Streams real-time node-level updates to a React UI with live agent graph visualization",
-      "Uses Pinecone vector memory to retrieve past context and improve future research quality",
+      "A planner splits the question, researchers work at the same time, and a critic checks the result before it is written up",
+      "You watch each LangGraph agent work, live, on a graph in the browser",
+      "Past research is kept in Pinecone, so later questions can build on it",
     ],
     github: "https://github.com/ritvikreddygangula/multi-agent-research-",
     demo: "https://multi-agent-research-v773.onrender.com/",
   },
   {
     slug: "meeting-intelligence",
-    short: true,
     title: "Meeting Intelligence Platform",
     place: "The round table",
     pin: "Meeting Intelligence",
     scene: "Pages of talk leave the table as one short stack.",
     line: "Turns a meeting transcript into a summary and a to-do list.",
     date: "March 2026",
-    description:
-      "AI-powered platform for intelligent meeting transcript analysis with hierarchical NLP summarization and action item extraction.",
-    highlights: ["BERT semantic chunking", "Action item extraction", "FastAPI + Next.js"],
+    description: "AI-powered platform for intelligent meeting transcript analysis with hierarchical NLP summarization and action item extraction.",
     technologies: ["FastAPI", "Next.js", "Python", "SQLAlchemy", "BERT", "Hugging Face", "JWT", "TypeScript"],
     achievements: [
-      "BERT-based semantic chunking with overlap for context preservation",
-      "Hierarchical extractive summarization (chunk → overall)",
-      "Pattern-based action item extraction with assignee & deadline detection",
-      "Secure JWT auth with bcrypt and per-user data isolation",
+      "Splits the transcript by meaning with BERT, and overlaps the pieces so nothing is cut mid-thought",
+      "Summarizes each piece first, then the whole meeting",
+      "Finds the tasks, who has each one, and when it is due",
+      "Sign-in uses JWT and bcrypt, and each person sees only their own meetings",
     ],
     github: "https://github.com/ritvikreddygangula/meeting-intelligence",
   },
   {
     slug: "chatify",
-    short: true,
     title: "Chatify",
     place: "The two towers",
     scene: "Notes travel the line between two people.",
     line: "Real-time direct messages, with images and who is online.",
     date: "December 2024",
-    description:
-      "Real-time one-to-one chat with text, images and an online indicator.",
-    highlights: ["One-to-one messages", "JWT sign-in", "Rate limits by Arcjet"],
+    description: "Real-time one-to-one chat with text, images and an online indicator.",
     technologies: ["Node.js", "Express", "Socket.IO", "React", "MongoDB", "JWT", "Cloudinary", "Arcjet"],
     achievements: [
       "Each message is saved to MongoDB first, then pushed to the other person if they are online",
@@ -309,14 +286,12 @@ export const projects: Project[] = [
   },
   {
     slug: "career-assistant",
-    short: true,
     title: "Sidekick",
     place: "The workshops",
     scene: "One bench does the work. The other sends it back until it is right.",
     line: "An AI assistant that checks its own work before it answers.",
     date: "May 2025",
     description: "An AI assistant that takes a task and a definition of done, then works until a second model says it is met.",
-    highlights: ["Worker and evaluator", "Browses the web", "Runs Python"],
     technologies: ["Python", "LangGraph", "LangChain", "OpenAI API", "Playwright", "Gradio"],
     achievements: [
       "You give it a task and say what done looks like",
@@ -327,14 +302,12 @@ export const projects: Project[] = [
   },
   {
     slug: "stock-forecasting",
-    short: true,
     title: "Stock Picker",
     place: "The market",
     scene: "Three stalls are looked over. One gets the flag.",
     line: "A team of AI agents that reads the news and picks one stock.",
     date: "December 2024",
     description: "A team of AI agents that finds companies in the news, researches them and picks one stock.",
-    highlights: ["Four agents", "Live news search", "Push notification"],
     technologies: ["Python", "CrewAI", "OpenAI API", "Serper", "Pydantic", "Pushover"],
     achievements: [
       "One agent finds trending companies, a second researches them, and a third picks one",

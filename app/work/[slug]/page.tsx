@@ -15,7 +15,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
-  return { title: p.title, description: p.description, alternates: { canonical: `/work/${slug}` }, openGraph: { title: p.title, description: p.description, url: `/work/${slug}`, images: ["/og.png"] } };
+  const card = { title: p.title, description: p.description, images: ["/og.png"] };
+  return {
+    title: p.title,
+    description: p.description,
+    alternates: { canonical: `/work/${slug}` },
+    openGraph: { ...card, url: `/work/${slug}` },
+    twitter: { ...card, card: "summary_large_image" },
+  };
 }
 
 export default async function Project({ params }: Props) {
@@ -53,7 +60,16 @@ export default async function Project({ params }: Props) {
         </div>
         {p.youtube ? <YouTube id={p.youtube.id} poster={p.youtube.poster} title={`${p.title} demo`} /> : null}
         {p.clip ? (
-          <video className="clip" src={p.clip.src} poster={p.clip.poster} controls muted playsInline preload="none" aria-label={`${p.title} recorded demo`} />
+          <video
+            className="clip"
+            src={p.clip.src}
+            poster={p.clip.poster}
+            controls
+            muted
+            playsInline
+            preload="none"
+            aria-label={`${p.title} recorded demo`}
+          />
         ) : null}
         <h2>How it works</h2>
         <ul className="points">
@@ -71,9 +87,11 @@ export default async function Project({ params }: Props) {
             </ul>
           </details>
         ) : null}
-        <p className="made">{p.technologies.join(", ")}. {p.date}.</p>
+        <p className="made">
+          {p.technologies.join(", ")}. {p.date}.
+        </p>
         <Link className="onward" href={`/work/${next.slug}`}>
-          <Image src={`/town/${next.slug}.webp`} alt="" width={420} height={262} sizes="180px" />
+          <Image src={`/town/day/${next.slug}.webp`} alt="" width={420} height={262} sizes="180px" />
           <span>
             Next door
             <b>{next.title}</b>

@@ -8,8 +8,7 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState<Status>({ kind: "idle", text: "" });
 
-  const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const change = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,26 +44,11 @@ export function ContactForm({ endpoint }: { endpoint: string }) {
       </div>
       <div className="field">
         <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={change}
-          placeholder="you@example.com"
-        />
+        <input id="email" name="email" type="email" autoComplete="email" value={form.email} onChange={change} placeholder="you@example.com" />
       </div>
       <div className="field">
         <label htmlFor="message">Message</label>
-        <textarea
-          id="message"
-          name="message"
-          rows={4}
-          value={form.message}
-          onChange={change}
-          placeholder="What are you working on?"
-        />
+        <textarea id="message" name="message" rows={4} value={form.message} onChange={change} placeholder="What are you working on?" />
       </div>
       <div className="form__foot">
         <button type="submit" className="btn" disabled={status.kind === "sending"}>
