@@ -42,7 +42,7 @@ export function StopLink({
 }
 
 function ThemeButton() {
-  const [light, setLight] = useState(true);
+  const [light, setLight] = useState(false);
   useEffect(() => setLight(document.documentElement.classList.contains("light")), []);
   // The browser's own bar follows the town, not the system setting.
   useEffect(() => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f6ead8" : "#17233f"), [light]);
