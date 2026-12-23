@@ -91,10 +91,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Header />
-        <Town />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        {/* After the page, so a keyboard meets the words before the signs. */}
+        <Town />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Analytics />
       </body>

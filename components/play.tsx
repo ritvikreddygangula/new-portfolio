@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { town, useTown } from "@/lib/town/store";
 
 type Move = { label: string; value: string };
@@ -33,6 +33,7 @@ export function Play({ slug }: { slug: string }) {
   const waiting = slug === "veto" && !!said?.startsWith("Waiting");
   const box = useRef<HTMLDivElement>(null);
   const held = useRef(false);
+  const [last, setLast] = useState("");
   // The choices swap under the visitor's finger; keep the keyboard where it was.
   useEffect(() => {
     if (held.current && document.activeElement === document.body) box.current?.querySelector("button")?.focus({ preventScroll: true });
@@ -61,10 +62,15 @@ export function Play({ slug }: { slug: string }) {
             key={m.value}
             type="button"
             className="key"
+            aria-pressed={game.moves.length > 1 ? last === m.value : undefined}
             onClick={() => {
+              setLast(m.value);
               town.act(slug, m.value);
               // On a phone the answer must not land under the menu bar.
-              box.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+              box.current?.scrollIntoView({
+                block: "nearest",
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+              });
             }}
           >
             {m.label}

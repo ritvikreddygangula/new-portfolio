@@ -11,13 +11,31 @@ const PINS = [
   ...projects.map((p) => ({ name: p.slug, title: p.pin ?? p.title, note: p.place, href: `/work/${p.slug}` })),
   { name: "harbour", title: "Experience", note: "The harbour", href: "/#experience" },
   { name: "about", title: "About me", note: "The house", href: "/#about" },
-  ...[...experiences, incomingExperience].map((e, i) => ({ name: `boat${i}`, title: e.company, note: e.period, href: "/#experience" })),
+  ...[...experiences, incomingExperience].map((e, i) => ({
+    name: `boat${i}`,
+    title: e.company.startsWith("Greater") ? "Hyderabad" : e.company,
+    note: e.period,
+    href: "/#experience",
+  })),
   { name: "contact", title: "Say hello", note: "The lighthouse", href: "/#contact" },
 ];
 const MAIN = new Set(["veto", "tagalong", "forge", "harbour", "about", "contact"]);
 const TERMS = ["top", "bottom", "two"];
 
 let lastPlace = 0;
+
+/** Opens a job in the list and marks it, so the list answers when its boat is clicked. */
+function openJob(i: string) {
+  const row = document.querySelector<HTMLElement>(`[data-boat="${i}"]`);
+  const more = row?.querySelector("details");
+  if (more) more.open = true;
+  row?.animate([{ backgroundColor: "var(--lift)" }, { backgroundColor: "var(--lift)", offset: 0.6 }, { backgroundColor: "transparent" }], {
+    duration: 1800,
+    delay: town.get().view === "harbour" ? 0 : 700,
+  });
+  // On a phone the row can be further down than the screen shows.
+  if (row && town.get().view === "harbour") row.scrollIntoView({ block: "nearest", behavior: "auto" });
+}
 
 /** Works out which two stops the reader is between, and how far along. */
 function readScroll() {
@@ -126,7 +144,15 @@ export function Town() {
       }
       if (!raf) raf = requestAnimationFrame(tell);
     };
+    // A copied link should lead to what is on screen, not to where a cancelled flight was going.
+    const settle = () => {
+      if (slug || !location.hash || town.get().jump) return;
+      const { from, to, mix } = readScroll();
+      const id = document.querySelector(`[data-view="${mix > 0.5 ? to : from}"]`)?.id;
+      if (id && location.hash !== `#${id}`) history.replaceState(history.state, "", id === "town" ? "/" : `/#${id}`);
+    };
     tell();
+    addEventListener("scrollend", settle);
     addEventListener("scroll", later, { passive: true });
     addEventListener("resize", later);
     const off = town.on(() => {
@@ -137,6 +163,7 @@ export function Town() {
     });
     return () => {
       cancelAnimationFrame(raf);
+      removeEventListener("scrollend", settle);
       removeEventListener("scroll", later);
       removeEventListener("resize", later);
       off();
@@ -166,8 +193,7 @@ export function Town() {
       if (name.startsWith("boat")) {
         // A boat opens its own job.
         scene.current?.act("boat", name.slice(4));
-        const row = document.querySelector(`[data-boat="${name.slice(4)}"] details`);
-        if (row) (row as HTMLDetailsElement).open = true;
+        openJob(name.slice(4));
         if (here === "harbour") return;
         if (goTo(e, "experience")) return;
       }
@@ -247,7 +273,7 @@ export function Town() {
         ))}
         <canvas ref={canvas} aria-hidden="true" />
       </div>
-      <nav className="pins" aria-label="Places in the town" data-wide={wide || undefined} data-live={live}>
+      <nav className="pins" aria-label="Places in the town" data-wide={wide || undefined} data-at={slug ?? view} data-live={live}>
         {PINS.map((p, i) => (
           <a
             key={p.name}
@@ -260,6 +286,12 @@ export function Town() {
             data-here={view === p.name || undefined}
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              if (p.name.startsWith("boat")) {
+                e.preventDefault();
+                scene.current?.act("boat", p.name.slice(4));
+                openJob(p.name.slice(4));
+                return;
+              }
               if (SECTIONS[p.name] && goTo(e, SECTIONS[p.name])) return;
               e.preventDefault();
               router.push(p.href);

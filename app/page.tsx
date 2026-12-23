@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
-import { StopLink } from "@/components/header";
+import { MapLink, StopLink } from "@/components/header";
 import { Play } from "@/components/play";
 import { Rail } from "@/components/rail";
 import { Rich } from "@/components/rich";
@@ -22,8 +22,6 @@ const stops = [
 export default function Home() {
   return (
     <>
-      <Rail stops={stops} />
-
       <section id="town" tabIndex={-1} className="stop stop--open" data-view="town">
         <div className="hello">
           <h1>
@@ -41,6 +39,7 @@ export default function Home() {
             </a>
           </div>
           <p className="hello__key">Each building is a project. Each boat is a job.</p>
+          <MapLink className="hello__all">See all nine projects</MapLink>
         </div>
       </section>
 
@@ -174,6 +173,7 @@ export default function Home() {
               {about.now.hello.label}
             </a>
           </p>
+          <p className="signs">{about.signs}</p>
           <details className="more">
             <summary>What I build with</summary>
             <dl className="kit">
@@ -219,6 +219,8 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      <Rail stops={stops} />
     </>
   );
 }

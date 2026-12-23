@@ -35,6 +35,8 @@ export const about = {
     { term: "GPA", detail: "4.0, Dean’s List six times" },
     { term: "Certified", detail: "AWS Cloud Practitioner" },
   ],
+  // What the picture says about him that the words do not.
+  signs: "The cacti are for Arizona. The four-tower gate by the boats is for Hyderabad, where I first interned.",
   now: {
     line: "Lately: evaluating LLM systems, and making retrieval better.",
     hello: { label: "Same here? Say hi", href: "mailto:ritvikreddygangula@gmail.com?subject=Evals%20and%20RAG" },

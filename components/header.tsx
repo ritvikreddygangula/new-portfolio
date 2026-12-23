@@ -38,6 +38,20 @@ export function StopLink({
   );
 }
 
+/** Opens the map from the page. Small screens have no room for every sign, so they get this instead. */
+export function MapLink({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-haspopup="dialog"
+      onClick={() => document.querySelector<HTMLDialogElement>("dialog.map")?.showModal()}
+    >
+      {children}
+    </button>
+  );
+}
+
 function ThemeButton() {
   const [light, setLight] = useState(true);
   useEffect(() => setLight(document.documentElement.classList.contains("light")), []);
@@ -132,6 +146,15 @@ export function Header() {
             </button>
           </div>
           <ul className="map__grid">
+            <li>
+              <StopLink id="town" className="tile" onGo={close}>
+                <span className="tile__pic tile__pic--whole">
+                  <Image src="/town/day/town.webp" alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 260px" />
+                </span>
+                <b>The whole town</b>
+                <i>Start here</i>
+              </StopLink>
+            </li>
             {projects.map((p) => (
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile" onClick={close} aria-current={path === `/work/${p.slug}` ? "page" : undefined}>
