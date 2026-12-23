@@ -29,6 +29,10 @@ export function createScene(
   const cam = new THREE.PerspectiveCamera(20, 1, 4, 420);
   const paper = new THREE.Color();
   S.background = paper;
+  // A little air behind whatever the camera is looking at, so it stands out from the town.
+  const air = new THREE.Fog(0xffffff, 100, 200);
+  air.color = paper;
+  S.fog = air;
 
   // ---- light. One sun or moon, sky and ground bounce, and a few lamps that come on at night.
   const sun = new THREE.DirectionalLight();
@@ -181,8 +185,8 @@ export function createScene(
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     // Step back on a narrow window, and on a low one so the top sign clears the menu.
     const low = name === "town" ? Math.max(1, Math.min(1.3, 800 / canvas.clientHeight)) : 1;
-    const k = phone ? (wide ? 1.9 : 1.75) : Math.max(1, 1.62 / aspect) * low;
-    return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.17 : 0.2 };
+    const k = phone ? (wide ? 1.95 : 2.1) : Math.max(1, 1.62 / aspect) * low;
+    return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.17 : 0.27 };
   }
   function wanted(): Cam {
     const a = framed(goal.from);
@@ -224,6 +228,8 @@ export function createScene(
     cam.lookAt(c.x, c.y, c.z);
     // The subject sits beside the card on a wide screen, above it on a phone, and below the name on the first screen.
     cam.setViewOffset(W, Hh, phone ? 0 : -W * 0.16, phone ? Hh * c.up : 0, W, Hh);
+    air.near = c.d + 2;
+    air.far = c.d + 58;
     cam.updateMatrixWorld();
   }
 
@@ -246,7 +252,15 @@ export function createScene(
   const ray = new THREE.Raycaster();
   const pick = (x: number, y: number) => {
     ray.setFromCamera(new THREE.Vector2((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2), cam);
-    return ray.intersectObjects(targets)[0]?.object.name ?? null;
+    const hits = ray.intersectObjects(targets);
+    if (!hits[0]?.object.name.startsWith("boat")) return hits[0]?.object.name ?? null;
+    // Boats overlap from here, so the one whose middle is nearest the pointer wins.
+    const off = (m: THREE.Object3D) => {
+      v3.copy(m.position).project(cam);
+      return Math.hypot(((v3.x + 1) / 2) * canvas.clientWidth - x, ((1 - v3.y) / 2) * canvas.clientHeight - y);
+    };
+    const near = hits.map((h) => h.object).filter((m) => m.name.startsWith("boat"));
+    return near.sort((a, b) => off(a) - off(b))[0].name;
   };
   function movePins() {
     for (const m of boats) {

@@ -77,38 +77,44 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   );
   cart.castShadow = true;
   // The verdict, stamped over the cart: a tick, a cross or a question.
+  const INKS = { yes: "#2f8f5b", no: "#c2391f", ask: "#d98a12", back: "#c2391f" };
+  const seal = (name: keyof typeof INKS) =>
+    picture(192, 192, (c) => {
+      c.fillStyle = "#fffaf0";
+      c.beginPath();
+      c.arc(96, 96, 92, 0, 7);
+      c.fill();
+      c.fillStyle = INKS[name];
+      c.beginPath();
+      c.arc(96, 96, 80, 0, 7);
+      c.fill();
+      c.strokeStyle = c.fillStyle = "#fffaf0";
+      c.lineWidth = 19;
+      c.lineCap = c.lineJoin = "round";
+      c.beginPath();
+      if (name === "yes") [c.moveTo(58, 100), c.lineTo(86, 128), c.lineTo(136, 68)];
+      else if (name === "no") [c.moveTo(66, 66), c.lineTo(126, 126), c.moveTo(126, 66), c.lineTo(66, 126)];
+      else if (name === "back")
+        [
+          c.arc(100, 106, 32, -Math.PI / 2, Math.PI / 2),
+          c.lineTo(66, 138),
+          c.moveTo(100, 74),
+          c.lineTo(58, 74),
+          c.moveTo(76, 54),
+          c.lineTo(56, 74),
+          c.lineTo(76, 94),
+        ];
+      else {
+        c.font = "bold 128px Georgia, serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText("?", 96, 104);
+      }
+      if (name !== "ask") c.stroke();
+    });
   const seals = Object.fromEntries(
-    (
-      [
-        ["yes", "#2f8f5b"],
-        ["no", "#c2391f"],
-        ["ask", "#d98a12"],
-      ] as const
-    ).map(([name, ink]) => {
-      const map = picture(192, 192, (c) => {
-        c.fillStyle = "#fffaf0";
-        c.beginPath();
-        c.arc(96, 96, 92, 0, 7);
-        c.fill();
-        c.fillStyle = ink;
-        c.beginPath();
-        c.arc(96, 96, 80, 0, 7);
-        c.fill();
-        c.strokeStyle = c.fillStyle = "#fffaf0";
-        c.lineWidth = 19;
-        c.lineCap = c.lineJoin = "round";
-        c.beginPath();
-        if (name === "yes") [c.moveTo(58, 100), c.lineTo(86, 128), c.lineTo(136, 68)];
-        else if (name === "no") [c.moveTo(66, 66), c.lineTo(126, 126), c.moveTo(126, 66), c.lineTo(66, 126)];
-        else {
-          c.font = "bold 128px Georgia, serif";
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.fillText("?", 96, 104);
-        }
-        if (name !== "ask") c.stroke();
-      });
-      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false }));
+    (["yes", "no", "ask"] as const).map((name) => {
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: seal(name), toneMapped: false }));
       m.visible = false;
       cart.add(m);
       return [name, m];
@@ -282,7 +288,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   });
   const puffs = Array.from({ length: 6 }, () => {
     const m = add(
-      new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: "#6d5f5c", transparent: true, opacity: 0, depthWrite: false })),
+      new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: "#4d4644", transparent: true, opacity: 0, depthWrite: false })),
       0,
       -9,
       0,
@@ -298,6 +304,10 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     TZ[0],
   );
   aura.scale.setScalar(2.1);
+  // Jobs wait in line on the roof, in front of whichever tower is lit.
+  const line0 = Array.from({ length: 7 }, (_, i) => add(parcel(), 11.32, H[0] + 1.94, TZ[0] - i * 0.4));
+  let step = 0;
+  let told = false;
   const show = () => {
     beacons.forEach((b, i) => {
       const m = b.material as THREE.MeshStandardMaterial;
@@ -314,7 +324,10 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   const cut = () => {
     if (leader < 0) return;
     // One tower is always left standing.
-    if (alive.filter(Boolean).length < 2) return say("forge", "Only one tower is up. Give the others a moment to relight.");
+    if (alive.filter(Boolean).length < 2) {
+      told = true;
+      return say("forge", "Only one tower is up. Give the others a moment to relight.");
+    }
     const gone = leader;
     alive[gone] = false;
     leader = -1;
@@ -339,6 +352,10 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       () => {
         alive[gone] = true;
         show();
+        if (told && alive.every(Boolean)) {
+          told = false;
+          say("forge", "All three towers are ready again.");
+        }
       },
     );
   };
@@ -405,7 +422,11 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   const line = wire();
 
   // ---- Sidekick: a piece of work, and the verdict that hangs over it
-  const verdict = add(glow("#cf4a34", 0.09, 2.4), -5.2, H[1] + 1.4, 6);
+  const verdicts = (["back", "yes"] as const).map((name) => {
+    const m = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: seal(name), toneMapped: false })), 0, -9, 0);
+    m.scale.setScalar(0.5);
+    return m;
+  });
   const work = parts.work;
 
   // ---- Stock Picker
@@ -476,6 +497,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
         const j = jobs.find((x) => x.k > 1);
         if (j) {
           fired = 0;
+          step = 1;
           j.from = leader;
           j.to = Math.floor(Math.random() * 6);
           j.k = 0;
@@ -497,13 +519,21 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
           j.m.position.y = -9;
         }
       }
+      step = Math.max(0, step - dt / 0.35);
+      if (leader >= 0)
+        line0.forEach((m, i) => {
+          // The line forms toward the middle of the roof, so it never runs off the end.
+          const way = TZ[leader] > 0 ? -1 : 1;
+          const spot = leader === 1 ? (i - 3) * 0.4 : TZ[leader] + way * (i + ease(step)) * 0.4;
+          m.position.z = toward(m.position.z, spot, 6);
+        });
       const dark = alive.indexOf(false);
       puffs.forEach((m, i) => {
         const k = (t * 0.45 + i / 6) % 1;
         const mat = m.material as THREE.SpriteMaterial;
-        mat.opacity = dark < 0 || reduced ? 0 : Math.sin(k * Math.PI) * 0.6;
+        mat.opacity = dark < 0 || reduced ? 0 : Math.sin(k * Math.PI) * 0.95;
         if (dark >= 0) m.position.set(10.25 + k * 0.5, H[0] + 4.9 + k * 2, TZ[dark] + Math.sin(i * 4 + k * 3) * 0.2);
-        m.scale.setScalar(0.5 + k * 1.1);
+        m.scale.setScalar(0.9 + k * 1.7);
       });
       kilns.forEach((m, i) => {
         heat[i] = Math.max(0, heat[i] - dt * 0.7);
@@ -544,13 +574,13 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       const s = reduced ? 0.95 : (t * 0.15) % 1;
       const x =
         s < 0.2 ? ease(s / 0.2) : s < 0.36 ? 1 : s < 0.52 ? 1 - ease((s - 0.36) / 0.16) : s < 0.62 ? 0 : s < 0.8 ? ease((s - 0.62) / 0.18) : 1;
-      work.position.set(-5.75 + x * 1.1, H[1] + 0.58, 6);
-      const v = verdict.material as THREE.MeshStandardMaterial;
+      work.position.set(-5.75 + x * 1.1, H[1] + 0.58, 6.85);
       const good = s > 0.8;
-      verdict.visible = (s > 0.2 && s < 0.5) || good;
-      v.color.set(good ? "#5fae7b" : "#cf4a34");
-      v.emissive.copy(v.color);
-      verdict.position.set(work.position.x, H[1] + 1.12, 6);
+      // Only up close: from afar the stamp is a red dot with no meaning.
+      const close = at === "career-assistant";
+      verdicts[0].visible = close && s > 0.2 && s < 0.5;
+      verdicts[1].visible = close && good;
+      for (const m of verdicts) m.position.set(work.position.x, H[1] + 1.46, 6.85);
 
       const f = reduced ? 2.9 : (t * 0.4) % 5;
       const i = Math.min(2, Math.floor(f));

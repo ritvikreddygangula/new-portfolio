@@ -397,17 +397,22 @@ export function buildTown(): Town {
         k.frame(0, 1.1, 1.4, 0, 0.8, C.white, true, 0.07, 0.07);
         k.pane(0, 1.1, 1.4, 0, -0.7, "#5b4636");
         k.box(0.85, 0.42, 0.4, C.wood, { z: 0.15 });
-        k.person(0, 0.05, -0.25, x < 0 ? C.clay : C.teal, 1.7);
+        k.person(x < 0 ? 0.38 : -0.38, 0.02, 1.15, x < 0 ? C.clay : C.teal, 2.3);
         k.at(0, 1.75, 0, 0, () => k.gable(1.7, 1.6, 0.52, C.clay, { wall: c }));
         k.at(0.85, 0, 0, Math.PI / 2, () => k.win(0, 0.6, 0.01, { shut: C.pine }));
       });
-    k.box(1.5, 0.08, 0.5, C.wood, { y: 0.5, z: 0.3 });
-    for (const x of [-0.5, 0.5]) k.box(0.08, 0.5, 0.4, C.dark, { x, z: 0.3 });
+    k.box(1.7, 0.08, 0.5, C.wood, { y: 0.5, z: 1.15 });
+    for (const x of [-0.5, 0.5]) k.box(0.08, 0.5, 0.4, C.dark, { x, z: 1.15 });
   });
   dyn(
     "work",
     (q) => {
-      q.box(0.26, 0.26, 0.26, C.brass, { r: 0.03 });
+      // a draft: a sheet of writing on a small stand
+      q.box(0.42, 0.54, 0.04, C.white, { y: 0.04, r: 0.01, grad: 0 });
+      q.box(0.24, 0.045, 0.02, C.teal, { y: 0.47, z: 0.025, x: -0.05, r: 0, grad: 0 });
+      for (let i = 0; i < 4; i++)
+        q.box(i === 3 ? 0.2 : 0.32, 0.028, 0.02, "#b9a98a", { y: 0.38 - i * 0.075, z: 0.025, x: i === 3 ? -0.06 : 0, r: 0, grad: 0 });
+      q.box(0.3, 0.04, 0.18, C.wood, { r: 0.01 });
     },
     [-5.2, H[1] + 0.58, 6.0],
   );
@@ -447,8 +452,28 @@ export function buildTown(): Town {
 
   // ---- About: the house on the third terrace, with one tall arch
   k.at(-2.5, H[3], -2.7, 0, () => {
-    k.box(2.7, 2.4, 2.5, C.lime, { r: 0.06 });
-    k.pane(0, 1.05, 1.75, 0.02, 1.262, "#2f4a40");
+    // The door stands open on a study: shelves, a desk and a screen left on.
+    k.box(2.7, 2.4, 1.6, C.lime, { z: -0.45, r: 0.06 });
+    k.arch(2.7, 2.4, 0.2, [[0, 1.05, 1.77]], C.lime, { z: 1.15 });
+    for (const s of [-1, 1]) k.box(0.7, 2.38, 0.9, C.lime, { x: s * 1.0, z: 0.72, r: 0.02 });
+    k.box(1.4, 0.04, 0.9, C.wood, { z: 0.72, r: 0 });
+    k.box(1.34, 2.3, 0.02, "#e9b777", { z: 0.36, r: 0, to: "glass", grad: 0 });
+    for (let s = 0; s < 3; s++) {
+      k.box(1.2, 0.035, 0.16, C.wood, { y: 0.92 + s * 0.3, z: 0.45, r: 0 });
+      for (let i = 0; i < 9; i++)
+        k.box(0.07, 0.17 + ((i * 7 + s * 3) % 4) * 0.02, 0.12, [C.clay, C.teal, C.ochre, C.pine, C.blue][(i + s * 2) % 5], {
+          x: -0.4 + i * 0.1,
+          y: 0.955 + s * 0.3,
+          z: 0.46,
+          r: 0,
+          grad: 0,
+        });
+    }
+    k.box(0.86, 0.05, 0.34, C.dark, { y: 0.48, z: 0.78 });
+    for (const s of [-1, 1]) k.box(0.05, 0.48, 0.28, C.dark, { x: s * 0.38, z: 0.78 });
+    k.box(0.34, 0.23, 0.02, C.deep, { y: 0.55, z: 0.72, r: 0.005 });
+    k.box(0.3, 0.19, 0.01, "#bfe6dc", { y: 0.57, z: 0.735, r: 0, to: "glass", grad: 0 });
+    k.box(0.34, 0.015, 0.2, C.deep, { y: 0.53, z: 0.84, r: 0 });
     k.frame(0, 1.05, 1.75, 0.02, 1.25, C.clay, true, 0.13, 0.12);
     k.at(1.35, 0, 0, Math.PI / 2, () => {
       k.win(-0.55, 0.75, 0.005, { h: 0.9, w: 0.42, shut: C.pine });

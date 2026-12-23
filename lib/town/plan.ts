@@ -34,11 +34,11 @@ export const VIEWS: Record<string, View> = {
   "deep-research": { t: [-7.6, 10.2, -7.6], d: 31, az: 40, el: 24 },
   "meeting-intelligence": { t: [1.8, 5.6, -4.6], d: 20, az: 28, el: 21 },
   chatify: { t: [6.6, 6, -5.4], d: 27, az: 103, el: 19 },
-  "career-assistant": { t: [-5.2, 3.5, 5.8], d: 20, az: 30, el: 32 },
+  "career-assistant": { t: [-5.1, 3.5, 6], d: 17, az: 17, el: 25 },
   "stock-forecasting": { t: [10.3, 1.6, 10.3], d: 25, az: 45, el: 26 },
   rooftops: { t: [0.5, 5, -1], d: 74, az: 52, el: 34 },
   harbour: { t: [16, 1.2, 1.6], d: 43, az: 66, el: 17 },
-  about: { t: [-2.1, 8.2, -2.2], d: 23, az: 47, el: 21 },
+  about: { t: [-2.1, 8.2, -2.2], d: 21, az: 29, el: 22 },
   contact: { t: [8.2, 3, 20.4], d: 33, az: 30, el: 12 },
 };
 
@@ -86,19 +86,19 @@ export const PICK: Record<string, [number[], number[]]> = {
   ],
   boat0: [
     [15.7, 2.1, 5.6],
-    [2.6, 3.6, 2.6],
+    [1.7, 3.8, 2.1],
   ],
   boat1: [
     [15.6, 2.1, 1.2],
-    [2.6, 3.6, 2.6],
+    [1.7, 3.8, 2.1],
   ],
   boat2: [
     [15.7, 2.1, -3.2],
-    [2.6, 3.6, 2.6],
+    [1.7, 3.8, 2.1],
   ],
   boat3: [
     [24.5, 2.1, 10.5],
-    [3, 3.8, 3],
+    [1.9, 3.8, 2],
   ],
   about: [
     [-2.5, 8.6, -2.7],
