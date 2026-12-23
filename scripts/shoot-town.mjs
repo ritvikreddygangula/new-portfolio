@@ -11,10 +11,9 @@ const base = process.argv[2] ?? "http://127.0.0.1:4400";
 const tmp = join(tmpdir(), `town-stills-${process.pid}`);
 mkdirSync(tmp, { recursive: true });
 for (const time of ["day", "night"]) mkdirSync(`public/town/${time}`, { recursive: true });
-const places = ["veto", "tagalong", "deltaledger", "forge", "deep-research", "meeting-intelligence", "chatify", "stock-forecasting"].map((s) => [
-  s,
-  `/work/${s}`,
-]);
+const places = ["veto", "stencil", "tagalong", "deltaledger", "forge", "deep-research", "meeting-intelligence", "chatify", "stock-forecasting"].map(
+  (s) => [s, `/work/${s}`],
+);
 const stops = [
   ["town", "/"],
   ["rooftops", "/#more"],
@@ -49,17 +48,14 @@ await Promise.all(
       const png = join(tmp, `${name.replace("/", "-")}.png`);
       await page.screenshot({ path: png });
       execFileSync("cwebp", ["-quiet", "-q", width > 1000 ? "74" : "66", "-m", "6", png, "-o", `public/town/${name}.webp`]);
-      // The map and the tiles show a closer crop of the day pictures.
-      if (time === "day" && width > 900)
+      // The map and the tiles show a closer crop.
+      if (width > 900)
         execFileSync("cwebp", [
           "-quiet",
           "-q",
           "78",
           "-crop",
-          "863",
-          "340",
-          "1054",
-          "620",
+          ...(name.endsWith("/town") ? ["690", "160", "1416", "833"] : ["863", "340", "1054", "620"]),
           "-resize",
           "720",
           "0",
