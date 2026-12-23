@@ -353,15 +353,46 @@ export class Kit {
       });
     }
   }
+  // Arizona's tall cactus, arms up.
+  saguaro(x: number, y: number, z: number, s = 1, ry = 0) {
+    this.at(x, y, z, ry, () => {
+      const limb = (r: number, len: number, px: number, py: number) => {
+        const g = new THREE.CapsuleGeometry(r, len, 6, 14),
+          p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const a = Math.atan2(p.getZ(i), p.getX(i)),
+            f = 1 + 0.09 * Math.cos(a * 7);
+          p.setXYZ(i, p.getX(i) * f, p.getY(i), p.getZ(i) * f);
+        }
+        g.computeVertexNormals();
+        g.translate(px, py + len / 2 + r, 0);
+        this.put(g, "#4d7a57", { top: "#8bb07a", grad: 0.1 });
+      };
+      limb(0.12 * s, 1.15 * s, 0, 0);
+      for (const [e, h, l] of [
+        [1, 0.5, 0.42],
+        [-1, 0.72, 0.3],
+      ]) {
+        limb(0.075 * s, l * s, e * 0.3 * s, h * s);
+        this.cyl(0.07 * s, 0.07 * s, 0.26 * s, "#4d7a57", { x: e * 0.3 * s, y: (h + 0.07) * s, rz: (e * Math.PI) / 2, seg: 10 });
+        this.ball(0.035 * s, C.pink, { x: e * 0.3 * s, y: (h + l + 0.17) * s });
+      }
+      this.ball(0.05 * s, "#fff3d8", { x: 0, y: 1.4 * s });
+    });
+  }
   bloom(x: number, y: number, z: number, s = 1, c = C.pink) {
     const r = this.r;
-    for (let i = 0; i < 7; i++)
-      this.puff((0.08 + r() * 0.09) * s, i % 3 ? c : C.leaf, i % 3 ? "#ef8fa6" : C.sage, {
-        x: x + (r() - 0.5) * 0.5 * s,
-        y: y + (r() - 0.5) * 0.55 * s,
-        z: z + r() * 0.07,
+    // A climber: leaves flat against the wall, flowers thick at the top and thinning as they hang.
+    for (let i = 0; i < 26; i++) {
+      const fall = Math.pow(i / 25, 1.3),
+        leaf = i % 3 === 0;
+      this.puff((leaf ? 0.1 : 0.05 + r() * 0.035) * s * (1 - fall * 0.35), leaf ? C.leaf : c, leaf ? C.sage : "#ef8fa6", {
+        x: x + (r() - 0.5) * (0.72 - fall * 0.45) * s,
+        y: y + (0.28 - fall * 0.72) * s,
+        z: z + (leaf ? -0.02 : 0.03 + r() * 0.03) * s,
         s: r() * 9,
       });
+    }
   }
   pot(x: number, y: number, z: number, s = 1) {
     this.cyl(0.09 * s, 0.065 * s, 0.15 * s, C.clay, { x, y, z, seg: 12 });
@@ -372,10 +403,24 @@ export class Kit {
     this.put(new THREE.SphereGeometry(0.06, 10, 8), "#ffe2a4", { x, y: y + 0.77, z, to: "glass", grad: 0 });
   }
   person(x: number, y: number, z: number, c = C.teal, s = 1) {
-    const g = new THREE.CylinderGeometry(0.035 * s, 0.075 * s, 0.26 * s, 9);
-    g.translate(0, 0.13 * s, 0);
-    this.put(g, c, { x, y, z });
-    this.ball(0.045 * s, "#a8714d", { x, y: y + 0.31 * s, z });
+    // A coat with shoulders, two sleeves, a head and hair.
+    const coat = new THREE.LatheGeometry(
+      [
+        [0.078, 0],
+        [0.066, 0.1],
+        [0.05, 0.17],
+        [0.06, 0.225],
+        [0.046, 0.262],
+        [0.001, 0.275],
+      ].map(([r, h]) => new THREE.Vector2(r * s, h * s)),
+      12,
+    );
+    coat.scale(1, 1, 0.78);
+    this.put(coat, c, { x, y, z });
+    for (const e of [-1, 1])
+      this.cyl(0.017 * s, 0.021 * s, 0.14 * s, c, { x: x + e * 0.082 * s, y: y + 0.1 * s, z: z + 0.012 * s, rz: e * 0.24, seg: 6 });
+    this.ball(0.042 * s, "#a8714d", { x, y: y + 0.315 * s, z });
+    this.ball(0.044 * s, "#3b2a22", { x, y: y + 0.328 * s, z: z - 0.01 * s });
   }
   awning(w: number, d: number, c: string, { x = 0, y = 0, z = 0 }: O = {}) {
     const n = Math.round(w / 0.14);
@@ -428,8 +473,15 @@ export class Kit {
         this.cyl(w * 0.33, w * 0.33, 0.22, c, { y: h });
         this.dome(w * 0.34, C.teal, { y: h + 0.2 });
       } else if (r() > 0.4) {
-        this.box(0.5, 0.5, 0.5, c, { x: -w * 0.18, y: h, z: -d * 0.15 });
+        // A roof terrace: a vine frame, a bench and pots.
+        for (const a of [-1, 1])
+          for (const b of [-1, 1]) this.box(0.05, 0.62, 0.05, C.wood, { x: -w * 0.14 + a * 0.42, y: h, z: -d * 0.12 + b * 0.34 });
+        for (let i = 0; i < 6; i++) this.box(0.04, 0.035, 0.92, C.wood, { x: -w * 0.14 - 0.45 + i * 0.18, y: h + 0.62, z: -d * 0.12 });
+        for (let i = 0; i < 5; i++)
+          this.puff(0.13, C.pine, C.sage, { x: -w * 0.14 - 0.4 + i * 0.2, y: h + 0.7, z: -d * 0.12 - 0.2 + (i % 2) * 0.3, s: i * 3 });
+        this.box(0.5, 0.05, 0.2, C.clay, { x: -w * 0.14, y: h + 0.18, z: -d * 0.12 });
         this.pot(w * 0.28, h, d * 0.25, 0.9);
+        this.pot(w * 0.14, h, d * 0.3, 0.7);
       }
     }
     if (r() > 0.62) this.bloom(w * 0.42, h * 0.72, d / 2 + 0.03, 0.95);
@@ -442,11 +494,11 @@ export class Kit {
     for (let i = 0; i <= n; i++) {
       const t = i / n,
         x = (t - 0.5) * L,
-        wd = W * Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + t * 0.92)), 0.62) * (t > 0.96 ? 0.35 : 1),
+        wd = W * Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + t * 0.92)), 0.62),
         sh = H * (0.82 + 0.55 * Math.pow(Math.abs(t - 0.42) * 1.6, 2));
       for (let j = 0; j <= m; j++) {
         const a = (j / m) * Math.PI;
-        pos.push(x + (j === 0 || j === m ? 0 : 0), sh - Math.pow(Math.sin(a), 0.7) * (sh + H * 0.25), (Math.cos(a) * wd) / 2);
+        pos.push(x, sh - Math.pow(Math.sin(a), 0.7) * (sh + H * 0.25), (Math.cos(a) * wd) / 2);
       }
     }
     for (let i = 0; i < n; i++)
@@ -460,10 +512,30 @@ export class Kit {
     g.setIndex(idx);
     g.computeVertexNormals();
     this.put(g, c, { grad: 0.25 });
-    const deck = new THREE.CircleGeometry(0.5, 22);
-    deck.rotateX(-Math.PI / 2);
-    deck.scale(L * 0.86, 1, W * 0.8);
-    this.put(deck, "#d9b98a", { y: H * 0.7, grad: 0 });
+    // Close the stern, lay the deck to the same outline, and run a pale rail round the edge.
+    const at = (i: number, j: number) => new THREE.Vector3().fromArray(pos, (i * (m + 1) + j) * 3);
+    const stern: number[] = [];
+    for (let j = 1; j < m; j++) for (const q of [at(0, 0), at(0, j + 1), at(0, j)]) stern.push(q.x, q.y, q.z);
+    const deck: number[] = [];
+    const inset = (i: number, j: number) =>
+      at(i, j)
+        .multiply(new THREE.Vector3(1, 1, 0.94))
+        .setY(H * 0.72);
+    for (let i = 0; i < n; i++)
+      for (const q of [inset(i, 0), inset(i + 1, 0), inset(i, m), inset(i, m), inset(i + 1, 0), inset(i + 1, m)]) deck.push(q.x, q.y, q.z);
+    for (const [list, ink] of [
+      [stern, c],
+      [deck, "#d9b98a"],
+    ] as const) {
+      const f = new THREE.BufferGeometry();
+      f.setAttribute("position", new THREE.Float32BufferAttribute(list, 3));
+      f.computeVertexNormals();
+      this.put(f, ink, { grad: 0 });
+    }
+    for (const j of [0, m]) {
+      const edge = new THREE.CatmullRomCurve3(Array.from({ length: n + 1 }, (_, i) => at(i, j)));
+      this.put(new THREE.TubeGeometry(edge, 30, 0.032, 6), C.white, { grad: 0 });
+    }
   }
   // One flat, compact buffer per material, ready to hand from the worker to the page.
   pack(): Packed {

@@ -32,13 +32,13 @@ export const VIEWS: Record<string, View> = {
   forge: { t: [10.8, 3.2, 0], d: 33, az: 66, el: 19 },
   deltaledger: { t: [-3.4, 5.6, 1], d: 24, az: 24, el: 34 },
   "deep-research": { t: [-7.6, 10.2, -7.6], d: 31, az: 40, el: 24 },
-  "meeting-intelligence": { t: [1.8, 5.6, -4.6], d: 21, az: 52, el: 16 },
-  chatify: { t: [6.6, 5, -5.4], d: 28, az: 68, el: 17 },
-  "career-assistant": { t: [-5.2, 3.5, 5.8], d: 23, az: 36, el: 30 },
+  "meeting-intelligence": { t: [1.8, 5.6, -4.6], d: 20, az: 28, el: 21 },
+  chatify: { t: [6.6, 6, -5.4], d: 27, az: 103, el: 19 },
+  "career-assistant": { t: [-5.2, 3.5, 5.8], d: 20, az: 30, el: 32 },
   "stock-forecasting": { t: [10.3, 1.6, 10.3], d: 25, az: 45, el: 26 },
   rooftops: { t: [0.5, 5, -1], d: 74, az: 52, el: 34 },
   harbour: { t: [16, 1.2, 1.6], d: 43, az: 66, el: 17 },
-  about: { t: [-2.5, 8.4, -2.4], d: 23, az: 34, el: 27 },
+  about: { t: [-2.1, 8.2, -2.2], d: 23, az: 47, el: 21 },
   contact: { t: [8.2, 3, 20.4], d: 33, az: 30, el: 12 },
 };
 
@@ -70,7 +70,7 @@ export const PICK: Record<string, [number[], number[]]> = {
   ],
   chatify: [
     [6.4, 5, -5.4],
-    [1.7, 5.4, 7],
+    [1.7, 6.6, 7],
   ],
   "career-assistant": [
     [-5.2, 3.8, 5.8],
@@ -83,6 +83,22 @@ export const PICK: Record<string, [number[], number[]]> = {
   harbour: [
     [16.2, 2, 1.6],
     [3, 4, 13],
+  ],
+  boat0: [
+    [15.7, 2.1, 5.6],
+    [2.6, 3.6, 2.6],
+  ],
+  boat1: [
+    [15.6, 2.1, 1.2],
+    [2.6, 3.6, 2.6],
+  ],
+  boat2: [
+    [15.7, 2.1, -3.2],
+    [2.6, 3.6, 2.6],
+  ],
+  boat3: [
+    [24.5, 2.1, 10.5],
+    [3, 3.8, 3],
   ],
   about: [
     [-2.5, 8.6, -2.7],

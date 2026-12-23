@@ -159,7 +159,14 @@ export function buildTown(): Town {
       k.win(0, 2.3, 0.53, { h: 0.5, w: 0.3 });
     });
     for (let i = 0; i < 9; i++) k.box(0.2, 0.2, 0.12, C.lime, { x: -1.0 + i * 0.25, y: 2.96, z: 0.44, r: 0.02 });
-    k.bloom(-1.1, 2.2, 0.68, 1.3);
+    k.bloom(-1.12, 2.25, 0.5, 1.25);
+    // the lantern the guard signals with
+    k.box(0.05, 0.05, 0.3, C.dark, { y: 2.66, z: 0.58 });
+    k.cyl(0.012, 0.012, 0.12, C.dark, { y: 2.56, z: 0.7, seg: 5 });
+    k.cyl(0.02, 0.13, 0.09, C.dark, { y: 2.5, z: 0.7, seg: 6 });
+    for (let i = 0; i < 6; i++)
+      k.cyl(0.01, 0.01, 0.24, C.dark, { x: Math.cos(i * 1.047) * 0.115, y: 2.27, z: 0.7 + Math.sin(i * 1.047) * 0.115, seg: 4 });
+    k.cyl(0.13, 0.1, 0.04, C.dark, { y: 2.24, z: 0.7, seg: 6 });
   });
   dyn(
     "gate",
@@ -451,17 +458,44 @@ export function buildTown(): Town {
     k.box(1.3, 1.1, 1.2, C.blush, { x: -0.5, y: 2.4, z: -0.4 });
     k.win(-0.5, 2.7, 0.21, { shut: C.pine });
     k.at(-0.5, 3.5, -0.4, 0, () => k.hip(1.3, 0.55, C.clay));
-    k.bloom(0.95, 1.9, 1.3, 2);
-    k.bloom(1.36, 1.8, 0.95, 1.4);
-    k.tree(0.9, 0.8, 2.4, -0.4);
+    k.bloom(0.98, 1.95, 1.29, 1.9);
+    // he studies in Arizona, so the garden has saguaros
+    k.saguaro(1.75, 0, 1.15, 1.15, 0.6);
+    k.saguaro(1.1, 0, 1.72, 0.8, -0.4);
+    k.saguaro(0.75, 2.4, 0.55, 0.7, 0.9);
+  });
+
+  // ---- by the boats, a four-tower gate after Hyderabad's Charminar
+  k.at(10.6, H[0], 5.7, 0, () => {
+    const c = "#f3dcb0";
+    for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2])
+      k.at(0, 0, 0, a, () => {
+        k.arch(1.9, 1.75, 0.2, [[0, 0.95, 1.45]], c, { z: 0.85 });
+        k.frame(0, 0.95, 1.45, 0, 0.96, C.lime, true, 0.08, 0.06);
+        for (let i = 0; i < 5; i++) {
+          k.pane(-0.6 + i * 0.3, 0.17, 0.32, 1.98, 0.8, "#6b4a37");
+          k.frame(-0.6 + i * 0.3, 0.17, 0.32, 1.98, 0.79, C.lime, true, 0.03, 0.03);
+        }
+      });
+    k.box(2, 0.1, 2, C.lime, { y: 1.75 });
+    k.box(1.6, 0.6, 1.6, c, { y: 1.85 });
+    k.box(1.85, 0.08, 1.85, C.lime, { y: 2.42 });
+    for (const a of [-1, 1])
+      for (const b of [-1, 1])
+        k.at(a * 0.93, 0, b * 0.93, 0, () => {
+          k.cyl(0.13, 0.19, 3.1, c, { seg: 14 });
+          for (const y of [1.0, 1.8, 2.5, 3.05]) k.cyl(0.24, 0.17, 0.1, C.lime, { y, seg: 14 });
+          k.cyl(0.1, 0.1, 0.3, c, { y: 3.12, seg: 12 });
+          k.dome(0.16, C.lime, { y: 3.42, sy: 1.25 });
+          k.cyl(0.01, 0.01, 0.22, C.brass, { y: 3.58, seg: 5 });
+        });
   });
 
   // ---- filler houses, clear of the landmarks and stairs
   const houses: [number, number, number, number, number, number, string, string][] = [
     [0, -12, 11.2, 2.2, 2.2, 2.1, C.blush, "tile"],
-    [0, -3.4, 10.6, 2, 2, 2.6, C.lime, "flat"],
+    [0, -3.4, 10.6, 2, 2, 1.6, C.lime, "flat"],
     [0, 5, 10.9, 2, 2, 1.9, C.lime, "tile"],
-    [0, 10.6, 5.6, 2, 2, 2.4, C.blush, "dome"],
     [0, 11, -6.2, 2.2, 2.4, 2.6, C.lime, "tile"],
     [0, 11, -9.2, 2.1, 2.2, 1.8, C.ochre, "flat"],
     [0, 10.8, -12.2, 2.2, 2.4, 2.8, C.rose, "tile"],
@@ -496,7 +530,6 @@ export function buildTown(): Town {
     [4, -10.9, -6.0, 2.1],
     [4, -5.3, -5.6, 2.2],
     [3, -0.7, -4.9, 2.4],
-    [3, -0.7, -1.2, 1.9],
     [3, -7, -1.3, 2.2],
     [3, -10.3, -1.6, 2.5],
     [3, -10.8, -2.2, 2],
@@ -522,7 +555,6 @@ export function buildTown(): Town {
     [0, 7, 12.1, 1.35],
     [0, -9.9, 12, 1.1],
     [1, 7.6, 7.3, 1.2],
-    [1, -2.9, 7.3, 1.0],
     [2, 3.3, -9.9, 1.1],
     [2, 1.2, 3, 1.0],
     [2, -11, 2.9, 1.1],
