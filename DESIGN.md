@@ -1,97 +1,50 @@
 # Design
 
-The owner selected **Direction A: The editorial**, plus all six improvements in the visual choice board:
-three featured projects, one signature interaction, sharper opening copy, a stronger personal moment,
-varied layouts with a work-first flow, and a direct contact invitation.
+**A small harbour town you can walk through. Every building is a project doing its job, every boat is a job.**
 
-## Brief
+## Why a town
 
-- **Subject:** Ritvik Reddy Gangula, software engineer, CS at Arizona State (May 2027), karate black belt.
-- **Audience:** recruiters and engineers. **Job:** earn interest in the work and make contact easy.
-- **Character:** warm, personal, assured. Editorial typography and a colour portrait establish the person;
-  the work supplies the evidence.
-- **Truth:** retain the existing roles, projects, dates, metrics, achievements, technologies and links.
-  Headlines and invitations may be rewritten without inventing claims.
-- **Platform:** responsive Next.js, light and dark themes, deployed on Vercel.
+A list of cards makes a visitor read before they see anything. A town lets them look first, get curious, and go
+where they like. Each building acts out what its project does, so the point lands before the text does:
 
-## Opening and flow
+| Place | Project | What happens there |
+| --- | --- | --- |
+| Gatehouse | Veto | Carts arrive. The gate lets one through, holds one for you, and turns one away. |
+| Schoolroom | TagAlong | The roof lifts off. The teacher points at a term and the student hears its name. |
+| Foundry | Forge | One tower is lit and hands out work. Put it out and the next one lights. |
+| Archive | DeltaLedger | Two filings lie open and the changes between them are marked. |
+| Observatory | Deep Research | One question goes out to three telescopes and comes back as one answer. |
+| Round table | Meeting Intelligence | Pages of talk leave as one short stack. |
+| Two towers | Chatify | Notes travel a line between two people. |
+| Workshops | Sidekick | One bench works, the other sends it back until it is right. |
+| Market | Stock Picker | Three stalls are looked over and one gets the flag. |
+| Harbour, house, lighthouse | Experience, About, Contact | The next job is still sailing in. |
 
-The hero pairs the Boska headline **“A little discipline. A lot of build.”** with the existing portrait in
-an arch-topped frame. The second phrase is clay italic. The short introduction names Ritvik and his work
-on backend systems and AI agents. “Explore my work” leads to projects; “Let’s talk” leads to contact.
-The portrait caption reads “Engineer. Black belt. Always practicing.” A compact strip carries school,
-graduation and the existing GCM Grosvenor result.
+## Getting around
 
-The page order is **hero → selected work → experience → about → skills → contact → footer**.
-Selected work alternates a compact green interactive feature with two copy-and-media compositions,
-followed by a visible grid of six smaller project cards. Experience sits in its own pale sage panel
-with a career timeline, giving it a clear boundary against the paper background. Every role starts collapsed.
+- **Several ways to reach everything:** scroll the walk, press a sign or a building, open the map, use the menu,
+  or use the row of dots. Every project has its own address, so Back works and links can be shared.
+- **The visitor never drives the camera.** It stands in good places and flies between them. Dragging looks
+  around by up to 34 degrees and cannot get lost.
+- **Always say where you are:** the menu and the dots mark the current stop, and each card names its place.
+- **Show little, offer more:** a card holds one line, one control and one result. Detail opens on request.
+- **A way out:** “The whole town”, Escape and the signature all lead home.
 
-## Visual system
+## Look
 
-| Role | Dark | Light |
-|---|---|---|
-| Ground | `#1c1a17` | `#f2eee3` |
-| Surface | `#25221e` | `#e8e2d5` |
-| Ink | `#f0ebdf` | `#292d26` |
-| Muted | `#a8a092` | `#625f53` |
-| Clay accent | `#e27a54` | `#a23e29` |
-| Moss | `#a3b684` | `#45662f` |
+- **Type:** Boska for names and headings, Supreme for reading, Mrs Saint Delafield for the signature only.
+- **Day:** cream sky `#f6ead8`, paper cards `#fffaf0`, forest ink `#24342d`, clay `#a5452a`.
+- **Night:** ink blue `#17233f`, cards `#1f2e50`, cream `#f8eedc`, lamp `#f3b46c`. The button moves the sun;
+  windows, lamps and the lighthouse come on.
+- **Shape:** round-topped arches, in the buildings, the portrait, the bullets and the way buttons fill.
+- **Motion:** one spring for the camera, one ease for the page. Things travel, they do not pop.
 
-Light is the initial theme; a saved dark preference is respected. The Veto feature uses a forest-green
-`#263e31` surface with cream ink in both themes.
+## How it is built
 
-- **Type:** Boska for display headlines, section and project names, and personal statements; italic for
-  editorial emphasis. Supreme for reading. Martian Mono only for data and tool calls. Mrs Saint Delafield
-  only for the signature.
-- **Grid:** centered 72rem canvas, bounded reading measures, generous space between distinct sections.
-  Hero and project columns stack on smaller screens.
-- **Shape:** a photographic arch in the hero, restrained corners on project media and the Veto feature,
-  pill actions and a glass navigation island.
-- **Motion:** one coordinated opening reveal, existing GSAP/Lenis scroll treatment, and purposeful
-  interaction states. Reduced motion removes the opening animation and smooth scroll. Content and
-  controls remain available without animation.
-
-## Navigation
-
-Keep the signature emblem and centered glass island, with **Work / Experience / About / Contact**.
-The lens follows the current or pointed section. On phones the island moves to the bottom.
-Company logos and employer-site links remain beside experience entries.
-
-## Selected work
-
-- **Veto:** the compact green feature pairs its description and links with an interactive, local
-  illustration. Three buttons select order lookup, a $250 refund requiring human approval, or a blocked
-  $900 refund. Tool status, explanation and decision symbol update together. The example explicitly
-  labels its rules as illustrative: it calls no service, executes no tools and moves no money.
-- **TagAlong:** its actual click-to-load YouTube demo is visible beside the project story.
-- **Forge:** its actual recorded video is visible in a reversed desktop composition. The existing
-  cluster simulation remains inside its technical disclosure.
-- **Other projects:** six small cards stay visible in a responsive three/two/one-column grid. Each
-  retains its date, description, results, and links, with achievements and recorded media in individual
-  technical disclosures. There is no workshop/archive disclosure.
-
-Featured technical details use native disclosures. Opening or closing them refreshes scroll
-measurements; media and the Veto interaction do not require opening technical details.
-
-## Personal moment and contact
-
-About pairs the existing statement and education facts with Ritvik’s own words:
-**“Karate taught me focus, and how important feedback is.”** The stitched black belt supports the quote;
-the headshot is already established in the hero. “Now exploring” moves here with its existing topics,
-update date and conversation link.
-
-Contact leads with **“Building something I could help with?”** and a direct email action. Resume,
-LinkedIn, the visible email address and copy-email control stay close by. The message form is always
-open in a full-sized right column on desktop and stacks below the invitation on smaller screens.
-
-## Decorative options
-
-`public/handcrafted-options.html` is a separate visual choice board with margin notes, a line monogram,
-a belt stitch detail, and a maker’s mark. No decorative option has been applied to the portfolio.
-
-## Earlier directions
-
-Earlier versions explored a cluster-graph hero and a retrieval panel. The retrieval panel was too dense
-for non-technical visitors and became a rotating result card. The approved editorial direction now
-replaces that carousel with the portrait and introduces a simpler hands-on Veto example in the work.
+- `lib/town/build.ts` lays out the town from the parts in `kit.ts`. No model files: a worker builds the geometry
+  in the browser. `plan.ts` holds the terraces, camera positions and click areas.
+- `scene.ts` draws it, `acts.ts` runs the small stories, `store.ts` connects the page to the picture.
+- The page is complete without the picture. Every word, link and control is ordinary HTML, and still images in
+  `public/town` cover first paint and browsers without WebGL. Redraw them with `scripts/shoot-town.mjs`.
+- With reduced motion the camera cuts instead of flying and nothing loops.
+- On a slow machine the picture drops sharpness first, then reflections.
