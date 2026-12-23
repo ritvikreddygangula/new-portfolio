@@ -28,7 +28,7 @@ where they like. Each building acts out what its project does, so the point land
   around by up to 34 degrees and cannot get lost.
 - **Always say where you are:** the menu and the dots mark the current stop, and each card names its place.
 - **Show little, offer more:** a card holds one line, one control and one result. Detail opens on request.
-- **A way out:** “The whole town”, Escape and the signature all lead home.
+- **A way out:** “Back to the town”, Escape and the signature all lead home.
 
 ## Look
 
