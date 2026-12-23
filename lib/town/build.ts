@@ -457,6 +457,7 @@ export function buildTown(): Town {
     k.arch(2.7, 2.4, 0.2, [[0, 1.05, 1.77]], C.lime, { z: 1.15 });
     for (const s of [-1, 1]) k.box(0.7, 2.38, 0.9, C.lime, { x: s * 1.0, z: 0.72, r: 0.02 });
     k.box(1.4, 0.04, 0.9, C.wood, { z: 0.72, r: 0 });
+    k.box(2.68, 0.06, 1.2, C.lime, { y: 2.35, z: 0.62, r: 0 });
     k.box(1.34, 2.3, 0.02, "#e9b777", { z: 0.36, r: 0, to: "glass", grad: 0 });
     for (let s = 0; s < 3; s++) {
       k.box(1.2, 0.035, 0.16, C.wood, { y: 0.92 + s * 0.3, z: 0.45, r: 0 });

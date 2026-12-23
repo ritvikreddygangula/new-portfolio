@@ -27,18 +27,18 @@ export type View = { t: [number, number, number]; d: number; az: number; el: num
 /** Where the camera stands for each place. Angles in degrees; d is distance. */
 export const VIEWS: Record<string, View> = {
   town: { t: [0.4, 3.6, 0.4], d: 110, az: 45, el: 30 },
-  veto: { t: [1.2, 2.5, 10.2], d: 25, az: 14, el: 17 },
+  veto: { t: [1.2, 2, 10.2], d: 25, az: 14, el: 17 },
   tagalong: { t: [-7.6, 2, 9.9], d: 25, az: 22, el: 31 },
   forge: { t: [10.8, 3.2, 0], d: 33, az: 66, el: 19 },
   deltaledger: { t: [-3.4, 5.6, 1], d: 24, az: 24, el: 34 },
   "deep-research": { t: [-7.6, 10.2, -7.6], d: 31, az: 40, el: 24 },
   "meeting-intelligence": { t: [1.8, 5.6, -4.6], d: 20, az: 28, el: 21 },
-  chatify: { t: [6.6, 6, -5.4], d: 27, az: 103, el: 19 },
+  chatify: { t: [6.6, 6, -5.4], d: 25, az: 82, el: 17 },
   "career-assistant": { t: [-5.1, 3.5, 6], d: 17, az: 17, el: 25 },
   "stock-forecasting": { t: [10.3, 1.6, 10.3], d: 25, az: 45, el: 26 },
   rooftops: { t: [0.5, 5, -1], d: 74, az: 52, el: 34 },
   harbour: { t: [16, 1.2, 1.6], d: 43, az: 66, el: 17 },
-  about: { t: [-2.1, 8.2, -2.2], d: 21, az: 29, el: 22 },
+  about: { t: [-2.1, 8.2, -2.2], d: 18.5, az: 39, el: 27 },
   contact: { t: [8.2, 3, 20.4], d: 33, az: 30, el: 12 },
 };
 

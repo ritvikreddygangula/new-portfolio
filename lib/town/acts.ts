@@ -148,7 +148,21 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     tween("veto", 1.9, (k) => walk(12.3, 7.4)(ease(k)), undefined, 0.35);
     tween("veto", 0.5, (k) => gate(1 - ease(k)), undefined, 1.6);
   };
+  // A verdict belongs to the visit: once the visitor walks on, the gate goes back to waiting.
+  let judged = false;
+  let away = 0;
+  const rest = () => {
+    judged = false;
+    stop("veto");
+    gate(0);
+    light("#e9dcc2", 0.5);
+    stamp(null);
+    walk(13, 12.3)(0);
+    say("veto", "");
+  };
   const veto = (what: string) => {
+    judged = true;
+    away = 0;
     stop("veto");
     if (what === "approve") return through("You approved it, so the refund goes through.");
     if (what === "refuse" || what === "blocked") {
@@ -471,6 +485,8 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
           else tweens.push(w);
         }
       }
+      away = at === "veto" ? 0 : away + dt;
+      if (judged && away > 1) rest();
       const toward = (a: number, b: number, rate: number) => (reduced ? b : a + (b - a) * (1 - Math.exp(-dt * rate)));
 
       // Roofs lift off the rooms that are being visited.

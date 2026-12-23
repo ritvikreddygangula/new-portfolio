@@ -186,7 +186,7 @@ export function createScene(
     // Step back on a narrow window, and on a low one so the top sign clears the menu.
     const low = name === "town" ? Math.max(1, Math.min(1.3, 800 / canvas.clientHeight)) : 1;
     const k = phone ? (wide ? 1.95 : 2.1) : Math.max(1, 1.62 / aspect) * low;
-    return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.17 : 0.27 };
+    return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.195 : 0.27 };
   }
   function wanted(): Cam {
     const a = framed(goal.from);
