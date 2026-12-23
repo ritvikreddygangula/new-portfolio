@@ -543,6 +543,7 @@ html:not(.pc) .on-pc {
   position: relative;
 }
 .code--short {
+  position: relative;
   justify-content: center;
   width: 44px;
   padding: 0;
@@ -552,9 +553,6 @@ html:not(.pc) .on-pc {
 .code--short,
 .code--short:hover {
   background: none;
-}
-.code--short {
-  position: relative;
 }
 .code--short::before {
   content: "";

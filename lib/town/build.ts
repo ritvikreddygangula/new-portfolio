@@ -3,7 +3,7 @@ import { Kit, C, rng, type Packed } from "./kit";
 import { E, H, wire } from "./plan";
 import { DESK, EASEL, SHOP } from "./shop";
 
-export type Part = Packed & { at: number[] };
+type Part = Packed & { at: number[] };
 export type Town = Record<string, Part>;
 /** Everything still goes into one mesh; everything that moves comes back as its own named part. */
 export function buildTown(): Town {

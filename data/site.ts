@@ -137,8 +137,6 @@ export type Project = {
   achievements: string[];
   github?: string;
   demo?: string;
-  // A recorded walkthrough.
-  video?: string;
   // A YouTube video played inside the detail view.
   youtube?: { id: string; poster: string };
   // A short clip shown in the detail view.
@@ -211,7 +209,6 @@ export const projects: Project[] = [
       "One camera device at the front; every student listens on their own phone, and each phrase is voiced once on the server and shared",
     ],
     github: "https://github.com/ritvikreddygangula/TagAlong",
-    video: "https://www.youtube.com/watch?v=FgkwKn3QVdE",
     youtube: { id: "FgkwKn3QVdE", poster: "/videos/tagalong.jpg" },
   },
   {

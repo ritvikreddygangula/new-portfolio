@@ -5,7 +5,7 @@ import { solidMaterial, waterMaterial } from "./materials";
 import { makeActs } from "./acts";
 
 export type Goal = { from: string; to: string; mix: number };
-export type Pin = { name: string; el: HTMLElement };
+type Pin = { name: string; el: HTMLElement };
 type Cam = { x: number; y: number; z: number; d: number; az: number; el: number; up: number };
 export type TownScene = ReturnType<typeof createScene>;
 

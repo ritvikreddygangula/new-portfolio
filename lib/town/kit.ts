@@ -18,9 +18,7 @@ export const C: Record<string, string> = {
   pine: "#2f5140",
   deep: "#223f35",
   teal: "#3f8a86",
-  sea: "#2f6f74",
   white: "#fffaf0",
-  ink: "#2c2a26",
   wood: "#8a5a3a",
   dark: "#4b3527",
   pink: "#d4587a",
@@ -42,7 +40,7 @@ const hash = (x: number, y: number, z: number) => {
   return s - Math.floor(s);
 };
 
-export type Buffers = { pos: Float32Array; nor: Int8Array; col: Uint8Array };
+type Buffers = { pos: Float32Array; nor: Int8Array; col: Uint8Array };
 export type Packed = { solid?: Buffers; glass?: Buffers };
 // Placement and shading options shared by every piece.
 type O = {

@@ -244,7 +244,7 @@ export function Map() {
           <ul className="map__grid">
             <li>
               <StopLink id="town" className="tile" onGo={close}>
-                <span className="tile__pic tile__pic--whole">
+                <span className="tile__pic">
                   <Thumb name="town" sizes="(max-width: 700px) 90vw, 260px" />
                 </span>
                 <b>The whole town</b>
