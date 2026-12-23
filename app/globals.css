@@ -677,6 +677,11 @@ html:not(.light) .pin__in {
   font-size: 0.875rem;
   color: var(--soft);
 }
+.doors .tile i {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.35;
+}
 .tile:hover b {
   color: var(--clay);
 }

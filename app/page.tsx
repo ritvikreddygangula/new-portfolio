@@ -73,7 +73,7 @@ export default function Home() {
                     <Image src={`/town/day/${p.slug}.webp`} alt="" width={420} height={262} sizes="(max-width: 700px) 45vw, 220px" />
                   </span>
                   <b>{p.title}</b>
-                  <i>{p.place}</i>
+                  <i>{p.line}</i>
                 </Link>
               </li>
             ))}
