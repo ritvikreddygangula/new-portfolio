@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { Thumb } from "@/components/thumb";
 import { StopLink } from "@/components/header";
 import { openJob } from "@/components/town";
 import { experiences, incomingExperience, projects, site, skillCategories } from "@/data/site";
@@ -170,7 +170,7 @@ export function Map() {
             aria-controls="map-finds"
             aria-activedescendant={finds.length ? `find-${at}` : undefined}
             aria-autocomplete="list"
-            placeholder="Try Kafka, voice or resume"
+            placeholder="Try Kafka, agents or resume"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -200,7 +200,7 @@ export function Map() {
             const inside = (
               <>
                 {f.pic ? (
-                  <Image src={`/town/day/${f.pic}-thumb.webp`} alt="" width={136} height={80} sizes="68px" />
+                  <Thumb name={f.pic} sizes="68px" />
                 ) : (
                   <span className="find__out" aria-hidden="true">
                     ↗
@@ -245,7 +245,7 @@ export function Map() {
             <li>
               <StopLink id="town" className="tile" onGo={close}>
                 <span className="tile__pic tile__pic--whole">
-                  <Image src="/town/day/town.webp" alt="" width={800} height={494} sizes="(max-width: 700px) 60vw, 420px" />
+                  <Thumb name="town" sizes="(max-width: 700px) 90vw, 260px" />
                 </span>
                 <b>The whole town</b>
                 <i>Start here</i>
@@ -255,7 +255,7 @@ export function Map() {
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile" onClick={close} aria-current={path === `/work/${p.slug}` ? "page" : undefined}>
                   <span className="tile__pic">
-                    <Image src={`/town/day/${p.slug}-thumb.webp`} alt="" width={420} height={247} sizes="(max-width: 700px) 45vw, 260px" />
+                    <Thumb name={p.slug} sizes="(max-width: 700px) 45vw, 260px" />
                   </span>
                   <b>{p.title}</b>
                   <i>{p.place}</i>

@@ -170,6 +170,29 @@ export const projects: Project[] = [
     demo: "https://veto.ritvikreddy.dev/",
   },
   {
+    slug: "stencil",
+    title: "Stencil",
+    place: "The print shop",
+    scene: "A stencil is cut once. After that the roller prints it alone.",
+    line: "Turns a task on a website into a small program. An AI agent builds it once, and then it runs without AI.",
+    proof: { value: "2.0 s", label: "for a saved tool to answer, with 0 tokens" },
+    date: "December 2026",
+    description:
+      "Turns a task on a website into a tool that runs without AI. Your coding agent builds it once through MCP; after that it answers in about two seconds, with no tokens used.",
+    technologies: ["TypeScript", "Node.js", "MCP", "Playwright", "Zod", "Docker", "Astro"],
+    achievements: [
+      "Your own coding agent works out the site and writes the program, so Stencil needs no API key and makes no model calls",
+      "Every tool has to match the real page three times in a row before it is saved",
+      "In a benchmark on practice websites, the saved tools were right in 250 of 250 runs, at 2.0 seconds and 0 tokens each. The same model driving a browser was right in 38 of 40, at 10.1 seconds and 59.8k tokens",
+      "25 of 30 builds in that benchmark produced a tool. One of the ten tasks never got one, so the 250 runs cover the other nine",
+      "Nothing is submitted while a tool is being built unless you click, and passwords never go through the chat",
+      "Each run gets its own process, and a proxy with request rules limits which addresses it can reach",
+      "On npm as stencil-mcp, for Claude Code and other MCP clients",
+    ],
+    github: "https://github.com/ritvikreddygangula/Stencil",
+    demo: "https://stencil.ritvikreddy.dev/",
+  },
+  {
     slug: "tagalong",
     title: "TagAlong",
     place: "The schoolroom",
@@ -284,7 +307,6 @@ export const projects: Project[] = [
       "Images are uploaded to Cloudinary, and the message keeps only the link",
     ],
     github: "https://github.com/ritvikreddygangula/chatify",
-    demo: "https://chatify-0eq1n.sevalla.app/login",
   },
   {
     slug: "stock-forecasting",
@@ -304,7 +326,9 @@ export const projects: Project[] = [
   },
 ];
 
-export const featured = ["veto", "tagalong", "forge"];
+export const featured = ["veto", "stencil", "forge"];
+// Buildings that answer when you ask them to do something.
+export const playable = [...featured, "tagalong"];
 
 export const skillCategories = [
   { title: "Languages", skills: ["Go", "Python", "Java", "C#", "TypeScript", "JavaScript", "SQL"] },

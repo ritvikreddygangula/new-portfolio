@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { CopyEmail } from "@/components/copy-email";
-import { Code } from "@/components/github";
+import { Doors } from "@/components/links";
 import { StopLink } from "@/components/header";
 import { MapLink } from "@/components/map";
 import { Play } from "@/components/play";
 import { Rail } from "@/components/rail";
+import { Thumb } from "@/components/thumb";
 import { Rich } from "@/components/rich";
 import { about, contact, experiences, featured, hero, incomingExperience, projects, site, skillCategories } from "@/data/site";
 
@@ -41,15 +42,17 @@ export default function Home() {
             </a>
           </div>
           <p className="hello__key">Each building is a project. Each boat is a job.</p>
-          <MapLink className="hello__all">See all eight projects</MapLink>
+          <MapLink className="hello__all">See all nine projects</MapLink>
         </div>
       </section>
 
       {stars.map((p, i) => (
         <section key={p.slug} id={i ? p.slug : "work"} tabIndex={-1} className="stop" data-view={p.slug} aria-labelledby={`t-${p.slug}`}>
           <article className="card">
-            {p.github ? <Code href={p.github} title={p.title} /> : null}
-            <p className="card__place">{p.place}</p>
+            <div className="card__top">
+              <p className="card__place">{p.place}</p>
+              <Doors p={p} />
+            </div>
             <h2 id={`t-${p.slug}`}>{p.title}</h2>
             <p className="card__line">{p.line}</p>
             <Play slug={p.slug} />
@@ -67,18 +70,18 @@ export default function Home() {
 
       <section id="more" tabIndex={-1} className="stop" data-view="rooftops" aria-labelledby="t-more">
         <div className="card card--wide">
-          <h2 id="t-more">Five more doors</h2>
+          <h2 id="t-more">Six more doors</h2>
           <ul className="doors">
             {others.map((p) => (
               <li key={p.slug}>
                 <Link href={`/work/${p.slug}`} className="tile">
                   <span className="tile__pic">
-                    <Image src={`/town/day/${p.slug}-thumb.webp`} alt="" width={420} height={247} sizes="(max-width: 700px) 90vw, 280px" />
+                    <Thumb name={p.slug} sizes="(max-width: 700px) 45vw, 280px" />
                   </span>
                   <b>{p.title}</b>
                   <i>{p.line}</i>
                 </Link>
-                {p.github ? <Code href={p.github} title={p.title} short /> : null}
+                <Doors p={p} short />
               </li>
             ))}
           </ul>

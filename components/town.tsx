@@ -19,8 +19,9 @@ const PINS = [
   })),
   { name: "contact", title: "Say hello", note: "The lighthouse", href: "/#contact" },
 ];
-const MAIN = new Set(["veto", "tagalong", "forge", "harbour", "about", "contact"]);
+const MAIN = new Set(["veto", "stencil", "forge", "harbour", "about", "contact"]);
 const TERMS = ["top", "bottom", "two"];
+const PRINTS = ["leaf", "fish", "boat"];
 
 let lastPlace = 0;
 
@@ -192,6 +193,7 @@ export function Town() {
       const here = town.get().view;
       if (name === here && name === "forge") return town.act("forge", "cut");
       if (name === here && name === "tagalong") return town.act("tagalong", TERMS[term++ % 3]);
+      if (name === here && name === "stencil") return town.act("stencil", PRINTS[term++ % 3]);
       if (name === here && name === "veto") return town.act("veto", ["allow", "ask", "block"][term++ % 3]);
       if (name === place.current) return;
       const pin = PINS.find((p) => p.name === name);

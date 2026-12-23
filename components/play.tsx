@@ -14,6 +14,15 @@ const GAMES: Record<string, { ask: string; moves: Move[]; note?: string }> = {
     ],
     note: "Example rules. No money moves.",
   },
+  stencil: {
+    ask: "Ask for a print",
+    moves: [
+      { label: "Leaf", value: "leaf" },
+      { label: "Fish", value: "fish" },
+      { label: "Boat", value: "boat" },
+    ],
+    note: "The leaf stencil is already cut.",
+  },
   tagalong: {
     ask: "Point at the board",
     moves: [

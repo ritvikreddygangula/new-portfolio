@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Home } from "@/components/home-key";
 import { Play } from "@/components/play";
+import { Thumb } from "@/components/thumb";
 import { YouTube } from "@/components/youtube";
-import { featured, projects } from "@/data/site";
+import { playable, projects } from "@/data/site";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -40,7 +40,7 @@ export default async function Project({ params }: Props) {
         <p className="card__place">{p.place}</p>
         <h1>{p.title}</h1>
         <p className="card__line">{p.line}</p>
-        {featured.includes(p.slug) ? <Play slug={p.slug} /> : <p className="card__scene">{p.scene}</p>}
+        {playable.includes(p.slug) ? <Play slug={p.slug} /> : <p className="card__scene">{p.scene}</p>}
         {p.proof ? (
           <p className="proof proof--big">
             <b>{p.proof.value}</b> {p.proof.label}
@@ -91,7 +91,7 @@ export default async function Project({ params }: Props) {
           {p.technologies.join(", ")}. {p.date}.
         </p>
         <Link className="onward" href={`/work/${next.slug}`}>
-          <Image src={`/town/day/${next.slug}-thumb.webp`} alt="" width={420} height={247} sizes="180px" />
+          <Thumb name={next.slug} sizes="180px" />
           <span>
             Next door
             <b>{next.title}</b>
