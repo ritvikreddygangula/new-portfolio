@@ -52,7 +52,7 @@ export const town = {
     if (act) act(name, value);
     else if (state.live === "loading") {
       queue.push([name, value]);
-      town.say(name, "One moment, the town is still waking up.");
+      town.say(name, "One moment, the islands are still waking up.");
     } else town.say(name, PLAIN[`${name}:${value}`] ?? "");
   },
   /** Go straight to a stop: the camera flies there without visiting everything in between. */

@@ -33,7 +33,7 @@ const FINDS: Find[] = [
   ...projects.map((p) => ({
     title: p.title,
     note: p.line,
-    words: [p.place, "project", ...p.technologies],
+    words: [p.place, "project", "warehouse", ...p.technologies],
     more: `${p.description} ${p.achievements.join(" ")}`,
     pic: p.slug,
     href: `/work/${p.slug}`,
@@ -46,7 +46,7 @@ const FINDS: Find[] = [
     stop: "experience",
     job: String(i),
   })),
-  { title: "Experience", note: "Where I’ve worked", words: ["harbour", "jobs", "internships"], pic: "harbour", stop: "experience" },
+  { title: "Experience", note: "Where I’ve worked", words: ["dock", "harbour", "jobs", "internships"], pic: "harbour", stop: "experience" },
   {
     title: "About",
     note: "School, certification and skills",
@@ -165,7 +165,7 @@ export function Map() {
           <input
             type="text"
             role="combobox"
-            aria-label="Search the town"
+            aria-label="Search the islands"
             aria-expanded={finds.length > 0}
             aria-controls="map-finds"
             aria-activedescendant={finds.length ? `find-${at}` : undefined}
@@ -247,7 +247,7 @@ export function Map() {
                 <span className="tile__pic">
                   <Thumb name="town" sizes="(max-width: 700px) 90vw, 260px" />
                 </span>
-                <b>The whole town</b>
+                <b>All the islands</b>
                 <i>Start here</i>
               </StopLink>
             </li>

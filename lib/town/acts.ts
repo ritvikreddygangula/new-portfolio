@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Goal } from "./scene";
 import { Kit, C } from "./kit";
-import { H, wire } from "./plan";
+import { BERTHS, ROOMS, wire } from "./plan";
 import { makeShop } from "./shop";
 
 type Ctx = { S: THREE.Scene; parts: Record<string, THREE.Group>; reduced: boolean; say: (name: string, text: string) => void; stale: () => void };
@@ -28,10 +28,20 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     tweens.push({ t: -delay, len, fn, done, tag });
   };
   const stop = (tag: string) => (tweens = tweens.filter((w) => w.tag !== tag));
-  const add = <T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0) => {
-    o.position.set(x, y, z);
-    S.add(o);
-    return o;
+  /** A project's own room: whatever is added is measured from the room's middle. Its moving parts come along. */
+  const inside = (name: string, ...own: string[]) => {
+    const { at, size, turn = 0 } = ROOMS[name];
+    const room = new THREE.Group();
+    room.position.set(...at);
+    room.rotation.y = turn;
+    room.scale.setScalar(size);
+    for (const part of own) room.add(parts[part]);
+    S.add(room);
+    return <T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0) => {
+      o.position.set(x, y, z);
+      room.add(o);
+      return o;
+    };
   };
   const clay = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
   const model = (fn: (k: Kit) => void) => {
@@ -58,12 +68,11 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   };
 
   // ---- Veto: a cart comes up the quay to the gate
-  const GX = 1.2;
-  const gateDown = H[0] + 0.03;
-  const lamp = add(glow("#e9dcc2", 0.095, 0.5), GX, H[0] + 2.38, 11.8);
+  const inVeto = inside("veto", "gate");
+  const lamp = inVeto(glow("#e9dcc2", 0.095, 0.5), 0, 2.38, 0.7);
   const lampMat = lamp.material as THREE.MeshStandardMaterial;
   const light = (c: string, power: number) => (lampMat.color.set(c), lampMat.emissive.set(c), (lampMat.emissiveIntensity = power));
-  const cart = add(
+  const cart = inVeto(
     model((k) => {
       k.box(0.62, 0.1, 0.46, C.wood, { y: 0.2 });
       k.box(0.44, 0.34, 0.34, C.brass, { y: 0.3 });
@@ -72,9 +81,9 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       k.at(0, 0, 0.62, 0, () => k.person(0, 0, 0, C.teal, 2.5));
       for (const s of [-1, 1]) k.box(0.03, 0.03, 0.6, C.dark, { x: s * 0.2, y: 0.36, z: 0.4 });
     }),
-    GX,
-    H[0] + 0.03,
-    12.75,
+    0,
+    0.03,
+    1.65,
   );
   cart.castShadow = true;
   // The verdict, stamped over the cart: a tick, a cross or a question.
@@ -120,15 +129,14 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       });
   };
   const gate = (k: number) => {
-    parts.gate.position.y = gateDown + k * 1.62;
+    parts.gate.position.y = 0.03 + k * 1.62;
     stale();
   };
   const walk = (a: number, b: number) => (k: number) => {
     const z = a + (b - a) * k;
     cart.position.z = z;
-    // Beyond the gate the road climbs the stair.
-    cart.position.y = H[0] + 0.03 + clamp((10.5 - z) / 2.4) * (H[1] - H[0]);
-    cart.scale.setScalar(clamp((z - 7.4) / 0.7));
+    // What gets through is put away at the back of the room.
+    cart.scale.setScalar(clamp((z + 3.6) / 0.7));
     stale();
   };
   const through = (line: string) => {
@@ -136,7 +144,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     stamp("yes");
     say("veto", line);
     tween("veto", 0.55, (k) => gate(ease(k)));
-    tween("veto", 1.9, (k) => walk(12.3, 7.4)(ease(k)), undefined, 0.35);
+    tween("veto", 1.9, (k) => walk(1.2, -3.6)(ease(k)), undefined, 0.35);
     tween("veto", 0.5, (k) => gate(1 - ease(k)), undefined, 1.6);
   };
   // A verdict belongs to the visit: once the visitor walks on, the gate goes back to waiting.
@@ -148,7 +156,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     gate(0);
     light("#e9dcc2", 0.5);
     stamp(null);
-    walk(13, 12.3)(0);
+    walk(1.9, 1.2)(0);
     say("veto", "");
   };
   const veto = (what: string) => {
@@ -161,7 +169,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       light("#d8321f", 1.5);
       stamp("no");
       say("veto", what === "blocked" ? "Blocked. $900 is over the limit, so the refund never runs." : "You said no. The refund never runs.");
-      tween("veto", 0.8, (k) => walk(12.3, 13)(ease(k)), undefined, 0.5);
+      tween("veto", 0.8, (k) => walk(1.2, 1.9)(ease(k)), undefined, 0.5);
       return;
     }
     gate(0);
@@ -172,7 +180,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     tween(
       "veto",
       0.7,
-      (k) => walk(13, 12.3)(ease(k)),
+      (k) => walk(1.9, 1.2)(ease(k)),
       () => {
         if (what === "allow") through("Allowed. Looking up an order is safe, so it runs.");
         else if (what === "ask") {
@@ -185,7 +193,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   };
 
   // ---- Stencil: the print shop
-  const shop = makeShop({ add, model, tween, stop, say, stale, reduced });
+  const shop = makeShop({ add: inside("stencil"), model, tween, stop, say, stale, reduced });
 
   // ---- TagAlong: the board, a pointer, and a voice in the student's ear
   const TERMS: Record<string, { x: number; y: number; w: number; h: number; hears: string }> = {
@@ -193,9 +201,10 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     bottom: { x: -0.52, y: -0.22, w: 0.74, h: 0.36, hears: "the x minus 1 underneath" },
     two: { x: 0.55, y: 0.01, w: 0.34, h: 0.4, hears: "the 2 on the right" },
   };
-  const BX = -7.6;
-  const BY = H[0] + 1.345;
-  const BZ = 9.9 - 1.235;
+  const inTag = inside("tagalong");
+  const BX = 0;
+  const BY = 1.345;
+  const BZ = -1.235;
   const chalk = picture(1024, 440, (c) => {
     c.fillStyle = "#223f35";
     c.fillRect(0, 0, 1024, 440);
@@ -214,19 +223,24 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     c.fillText("=", 580, 212);
     c.fillText("2", 742, 212);
   });
-  const board = add(new THREE.Mesh(new THREE.PlaneGeometry(2.42, 1.04), new THREE.MeshStandardMaterial({ map: chalk, roughness: 0.95 })), BX, BY, BZ);
+  const board = inTag(
+    new THREE.Mesh(new THREE.PlaneGeometry(2.42, 1.04), new THREE.MeshStandardMaterial({ map: chalk, roughness: 0.95 })),
+    BX,
+    BY,
+    BZ,
+  );
   board.receiveShadow = true;
-  const mark = add(
+  const mark = inTag(
     new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: "#ffc658", transparent: true, opacity: 0 })),
     BX,
     BY,
     BZ + 0.012,
   );
-  const dot = add(glow("#ff6a4a", 0.045, 3), BX, BY, BZ + 0.05);
+  const dot = inTag(glow("#ff6a4a", 0.045, 3), BX, BY, BZ + 0.05);
   dot.visible = false;
-  const student = new THREE.Vector3(BX, H[0] + 0.72, 9.9 + 0.26);
+  const student = new THREE.Vector3(BX, 0.72, 0.26);
   const rings = [0, 1, 2].map(() => {
-    const m = add(
+    const m = inTag(
       new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 6, 40), new THREE.MeshBasicMaterial({ color: "#ffd98a", transparent: true, opacity: 0 })),
       student.x,
       student.y,
@@ -271,10 +285,11 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   mark.scale.set(0.001, 0.001, 1);
 
   // ---- Forge: one lit tower hands work to six kilns
+  const inForge = inside("forge");
   const TZ = [2.4, 0, -2.4];
-  const beacons = TZ.map((z) => add(glow("#ff9422", 0.29, 0), 10.25, H[0] + 4.74, z));
-  const halo = add(new THREE.PointLight("#ff9a3c", 14, 7, 1.7), 10.7, H[0] + 4.9, TZ[0]);
-  const kilns = Array.from({ length: 6 }, (_, i) => add(glow("#ffa648", 0.12, 0), 12.52, H[0] + 0.13, 3.1 - i * 1.24));
+  const beacons = TZ.map((z) => inForge(glow("#ff9422", 0.29, 0), -0.15, 4.74, z));
+  const halo = inForge(new THREE.PointLight("#ff9a3c", 14, 7, 1.7), 0.3, 4.9, TZ[0]);
+  const kilns = Array.from({ length: 6 }, (_, i) => inForge(glow("#ffa648", 0.12, 0), 2.12, 0.13, 3.1 - i * 1.24));
   const heat = kilns.map(() => 0);
   let leader = 0;
   let alive = [true, true, true];
@@ -284,7 +299,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       new THREE.BoxGeometry(0.24, 0.24, 0.24),
       new THREE.MeshStandardMaterial({ color: "#ffbf4d", emissive: "#ff9a1f", emissiveIntensity: 0.55, roughness: 0.6 }),
     );
-  const jobs = Array.from({ length: 7 }, () => ({ m: add(parcel(), 0, -9, 0), from: 0, to: 0, k: 2 }));
+  const jobs = Array.from({ length: 7 }, () => ({ m: inForge(parcel(), 0, -9, 0), from: 0, to: 0, k: 2 }));
   // Smoke over a tower that has gone out, and a soft glow round the one that is lit.
   const soft = picture(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -295,7 +310,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     c.fillRect(0, 0, 128, 128);
   });
   const puffs = Array.from({ length: 6 }, () => {
-    const m = add(
+    const m = inForge(
       new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: "#4d4644", transparent: true, opacity: 0, depthWrite: false })),
       0,
       -9,
@@ -303,17 +318,17 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
     );
     return m;
   });
-  const aura = add(
+  const aura = inForge(
     new THREE.Sprite(
       new THREE.SpriteMaterial({ map: soft, color: "#ff8a1c", transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false }),
     ),
-    10.45,
-    H[0] + 4.74,
+    0.05,
+    4.74,
     TZ[0],
   );
   aura.scale.setScalar(2.1);
   // Jobs wait in line on the roof, in front of whichever tower is lit.
-  const line0 = Array.from({ length: 7 }, (_, i) => add(parcel(), 11.32, H[0] + 1.94, TZ[0] - i * 0.4));
+  const line0 = Array.from({ length: 7 }, (_, i) => inForge(parcel(), 0.92, 1.94, TZ[0] - i * 0.4));
   let step = 0;
   let told = false;
   const show = () => {
@@ -369,6 +384,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   };
 
   // ---- DeltaLedger: two filings side by side
+  const inLedger = inside("deltaledger");
   const page = (marks: number[]) =>
     picture(360, 480, (c) => {
       c.fillStyle = "#fffaf0";
@@ -381,34 +397,28 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
         c.fillRect(34, 84 + i * 31, w, marks.includes(i) ? 19 : 11);
       }
     });
-  const sheets = [
-    [-1, [3, 8]],
-    [1, [3, 8]],
-  ].map(([s, marks]) => {
-    const m = add(
+  for (const s of [-1, 1]) {
+    const m = inLedger(
       new THREE.Mesh(
         new THREE.BoxGeometry(1.25, 1.66, 0.05),
-        [0, 1, 2, 3, 4, 5].map(
-          (f) => new THREE.MeshStandardMaterial(f === 4 ? { map: page(marks as number[]), roughness: 0.9 } : { color: "#e9dcc2" }),
-        ),
+        [0, 1, 2, 3, 4, 5].map((f) => new THREE.MeshStandardMaterial(f === 4 ? { map: page([3, 8]), roughness: 0.9 } : { color: "#e9dcc2" })),
       ),
-      -3.4 + (s as number) * 0.78,
-      H[2] + 1.12,
-      0.72,
+      s * 0.78,
+      1.12,
+      -0.1,
     );
     m.rotation.x = -0.62;
     m.castShadow = true;
-    return m;
-  });
+  }
   const threads = [0, 1].map((i) => {
-    const y = H[2] + 1.12 + (i ? -0.17 : 0.34);
-    const z = 0.72 + 0.12 + (i ? 0.16 : -0.2);
+    const y = 1.12 + (i ? -0.17 : 0.34);
+    const z = -0.1 + 0.12 + (i ? 0.16 : -0.2);
     const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-4.1, y, z),
-      new THREE.Vector3(-3.4, y + 0.85, z + 0.35),
-      new THREE.Vector3(-2.7, y, z),
+      new THREE.Vector3(-0.7, y, z),
+      new THREE.Vector3(0, y + 0.85, z + 0.35),
+      new THREE.Vector3(0.7, y, z),
     );
-    return add(
+    return inLedger(
       new THREE.Mesh(
         new THREE.TubeGeometry(curve, 28, 0.024, 7),
         new THREE.MeshStandardMaterial({ color: i ? "#cf4a34" : "#d9a441", emissive: i ? "#cf4a34" : "#d9a441", emissiveIntensity: 0.5 }),
@@ -417,34 +427,27 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
   });
 
   // ---- Deep Research: one light goes out to three telescopes and one comes back
-  const top = new THREE.Vector3(-7.8, H[4] + 4.25, -8);
+  const inDeep = inside("deep-research", "scope0", "scope1", "scope2");
+  const top = new THREE.Vector3(0, 4.25, 0);
   const scopes = [0, 1, 2].map((i) => parts[`scope${i}`].position.clone().add(new THREE.Vector3(0.5, 0.95, 0.3)));
-  const asks = scopes.map(() => add(glow("#ffd27a", 0.13, 3), top.x, top.y, top.z));
-  const answer = add(glow("#fff1c9", 0.2, 3), top.x, top.y, top.z);
+  const asks = scopes.map(() => inDeep(glow("#ffd27a", 0.13, 3), top.x, top.y, top.z));
+  const answer = inDeep(glow("#fff1c9", 0.2, 3), top.x, top.y, top.z);
 
   // ---- Meeting Intelligence: pages rise from the table and settle into a stack
+  const inMeeting = inside("meeting-intelligence");
   const paper = new THREE.MeshStandardMaterial({ color: "#fffaf0", roughness: 0.9, side: THREE.DoubleSide });
-  const leaves = Array.from({ length: 9 }, () => add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.012, 0.4), paper), 0, -9, 0));
+  const leaves = Array.from({ length: 9 }, () => inMeeting(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.012, 0.4), paper), 0, -9, 0));
 
   // ---- Chatify
+  inside("chatify", "note0", "note1");
   const line = wire();
 
   // ---- Stock Picker
-  const STALLS = [
-    [8.6, 11.1],
-    [10.9, 10.7],
-    [10.9, 8.6],
-  ];
+  inside("stock-forecasting", "flag");
+  const STALLS = [-1.8, 0, 1.8];
 
   let arrive = 0;
   let beam = 0;
-  const DOCKS = [
-    [15.7, 5.6, 1.75],
-    [15.6, 1.2, 1.5],
-    [15.7, -3.2, 1.68],
-  ];
-  const lift: Record<string, number> = { schoolroof: 0, archiveroof: 0 };
-
   // A boat answers when its job is pointed at.
   const wave = [0, 0, 0, 0];
   const hail = (i: number) => {
@@ -477,24 +480,6 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       shop.frame(dt, at === "stencil");
       const toward = (a: number, b: number, rate: number) => (reduced ? b : a + (b - a) * (1 - Math.exp(-dt * rate)));
 
-      // Roofs lift off the rooms that are being visited.
-      for (const [roof, place] of [
-        ["schoolroof", "tagalong"],
-        ["archiveroof", "deltaledger"],
-      ]) {
-        const to = at === place ? 1 : 0;
-        if (Math.abs(lift[roof] - to) < 0.002) {
-          if (lift[roof] === to) continue;
-          lift[roof] = to;
-        } else lift[roof] = toward(lift[roof], to, 4.5);
-        const g = parts[roof];
-        const base = roof === "schoolroof" ? H[0] : H[2];
-        g.position.y = base + lift[roof] * 3.4;
-        g.scale.setScalar(Math.max(0.0001, 1 - ease(clamp((lift[roof] - 0.35) / 0.6))));
-        g.visible = lift[roof] < 0.97;
-        stale();
-      }
-
       // Forge: jobs hop from the lit tower to the kilns.
       fired += dt;
       if (leader >= 0 && fired > 0.42 && !reduced) {
@@ -511,11 +496,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
         if (j.k > 1) continue;
         j.k += dt / 0.95;
         const k = Math.min(1, j.k);
-        j.m.position.set(
-          10.25 + 2.2 * k,
-          H[0] + 4.74 * (1 - k) + 0.15 + Math.sin(k * Math.PI) * 1.5,
-          TZ[j.from] + (3.1 - j.to * 1.24 - TZ[j.from]) * k,
-        );
+        j.m.position.set(-0.15 + 2.2 * k, 4.74 * (1 - k) + 0.15 + Math.sin(k * Math.PI) * 1.5, TZ[j.from] + (3.1 - j.to * 1.24 - TZ[j.from]) * k);
         j.m.rotation.set(k * 4, k * 5, 0);
         if (j.k >= 1) {
           heat[j.to] = 1;
@@ -536,7 +517,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
         const k = (t * 0.45 + i / 6) % 1;
         const mat = m.material as THREE.SpriteMaterial;
         mat.opacity = dark < 0 || reduced ? 0 : Math.sin(k * Math.PI) * 0.95;
-        if (dark >= 0) m.position.set(10.25 + k * 0.5, H[0] + 4.9 + k * 2, TZ[dark] + Math.sin(i * 4 + k * 3) * 0.2);
+        if (dark >= 0) m.position.set(-0.15 + k * 0.5, 4.9 + k * 2, TZ[dark] + Math.sin(i * 4 + k * 3) * 0.2);
         m.scale.setScalar(0.9 + k * 1.7);
       });
       kilns.forEach((m, i) => {
@@ -546,11 +527,8 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
 
       // DeltaLedger: the cited thread stays, the unsupported one fades.
       const d = reduced ? 0.7 : (t * 0.22) % 1;
-      threads[0].scale.setScalar(1);
       (threads[0].material as THREE.MeshStandardMaterial).emissiveIntensity = 0.35 + 0.35 * Math.sin(t * 2);
       threads[1].visible = d > 0.2 && d < 0.6;
-      threads.forEach((x) => (x.visible = x.visible && lift.archiveroof > 0.6) || (x === threads[0] && (x.visible = lift.archiveroof > 0.6)));
-      sheets.forEach((x) => (x.visible = lift.archiveroof > 0.05));
 
       const r = reduced ? 0.3 : (t * 0.2) % 1;
       asks.forEach((m, i) => {
@@ -565,7 +543,7 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
         const k = reduced ? i / 9 : (t * 0.13 + i / 9) % 1;
         const a = i * 2.4 + k * 5;
         const out = Math.sin(k * Math.PI) * 0.5;
-        m.position.set(1.8 + Math.cos(a) * out, H[2] + 0.72 + Math.sin(k * Math.PI) * 0.72, -4.6 + Math.sin(a) * out);
+        m.position.set(Math.cos(a) * out, 0.72 + Math.sin(k * Math.PI) * 0.72, Math.sin(a) * out);
         m.rotation.set(Math.sin(k * Math.PI) * 0.5, a * 0.6 * (1 - k), Math.sin(k * Math.PI) * 0.4);
       });
 
@@ -582,20 +560,20 @@ export function makeActs({ S, parts, reduced, say, stale }: Ctx) {
       const a = pick ? STALLS[2] : STALLS[i];
       const b = pick ? STALLS[1] : STALLS[n];
       const q = pick ? ease(clamp((f - 3) / 0.4)) : i === 2 ? 0 : hop;
-      parts.flag.position.set(a[0] + (b[0] - a[0]) * q, H[0] + 1.42 + Math.sin(q * Math.PI) * 0.8, a[1] + (b[1] - a[1]) * q);
+      parts.flag.position.set(a + (b - a) * q, 1.42 + Math.sin(q * Math.PI) * 0.8, -0.3);
       parts.flag.rotation.y = 0.5 + Math.sin(t * 2.2) * 0.18;
 
       // Boats rock at their moorings. The last one is still on its way in.
       arrive = toward(arrive, at === "harbour" ? 1 : 0, 0.7);
-      DOCKS.forEach(([bx, bz, ry], j) => {
+      BERTHS.forEach(([bx, bz, ry], j) => {
         const g = parts[`boat${j}`];
         g.position.set(bx, Math.sin(t * 0.9 + j * 2) * 0.05 + wave[j] * 0.3, bz);
         g.scale.setScalar(1 + wave[j] * 0.14);
         g.rotation.set(Math.sin(t * 0.7 + j) * 0.03, ry, Math.sin(t * 0.8 + j * 1.7) * 0.025);
       });
       const g = parts.boat3;
-      g.position.set(24.5 - arrive * 1.6, Math.sin(t * 0.9) * 0.06 + wave[3] * 0.3, 10.5 - arrive * 9.6 + Math.sin(t * 0.1) * 0.3);
-      g.rotation.set(Math.sin(t * 0.7) * 0.04, 2.95 - arrive * 1.05, 0.05 + Math.sin(t * 0.8) * 0.03);
+      g.position.set(12 + arrive * 14.5 + Math.sin(t * 0.1) * 0.3, Math.sin(t * 0.9) * 0.06 + wave[3] * 0.3, 21 - arrive * 0.6);
+      g.rotation.set(Math.sin(t * 0.7) * 0.04, 0.12 + arrive * 0.5, 0.05 + Math.sin(t * 0.8) * 0.03);
 
       g.scale.setScalar(1 + wave[3] * 0.14);
 

@@ -77,6 +77,32 @@ export class Kit {
     this.m.copy(p);
     return this;
   }
+  /** Everything drawn inside is larger or smaller by `size`. */
+  sized(size: number, fn: (k: Kit) => void) {
+    const p = this.m.clone();
+    this.m.multiply(new THREE.Matrix4().makeScale(size, size, size));
+    fn(this);
+    this.m.copy(p);
+    return this;
+  }
+  /** A flat-topped block with round corners seen from above. */
+  plate(w: number, d: number, round: number, h: number, c: Ink, o: O = {}) {
+    const s = new THREE.Shape();
+    const [a, b] = [w / 2, d / 2];
+    const r = Math.min(round, a, b) - 0.001;
+    s.moveTo(-a + r, -b);
+    s.lineTo(a - r, -b);
+    s.absarc(a - r, -b + r, r, -Math.PI / 2, 0, false);
+    s.lineTo(a, b - r);
+    s.absarc(a - r, b - r, r, 0, Math.PI / 2, false);
+    s.lineTo(-a + r, b);
+    s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI, false);
+    s.lineTo(-a, -b + r);
+    s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5, false);
+    const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 18 });
+    g.rotateX(-Math.PI / 2);
+    return this.put(g, c, o);
+  }
   // grad darkens and warms the foot of every piece, the way light pools at the top of a wall
   put(g: THREE.BufferGeometry, color: Ink, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, grad = 0.16, to = "solid", top }: O = {}) {
     g = g.index ? g.toNonIndexed() : g;

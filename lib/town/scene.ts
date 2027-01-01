@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Town } from "./build";
-import { PICK, VIEWS, type View } from "./plan";
+import { ISLES, PICK, VIEWS, type View } from "./plan";
 import { solidMaterial, waterMaterial } from "./materials";
 import { makeActs } from "./acts";
 
@@ -38,7 +38,7 @@ export function createScene(
   const sun = new THREE.DirectionalLight();
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(innerWidth < 760 ? 2048 : 4096);
-  Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27, near: 1, far: 95 });
+  Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 30, bottom: -30, near: 1, far: 95 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   sun.shadow.radius = 3;
@@ -46,12 +46,12 @@ export function createScene(
   const fill = new THREE.DirectionalLight();
   fill.position.set(30, 12, -4);
   const lamps = [
-    [1.2, 3.4, 13.4],
-    [-7.4, 3.2, 12.6],
-    [13.4, 3.2, 0.6],
-    [10.4, 2.8, 12.4],
-    [-2.4, 7, 3.4],
-    [-3, 9, 0.4],
+    [-6.3, 5, 6],
+    [0.2, 5, 6],
+    [6.5, 5, 6],
+    [0, 12.6, 5],
+    [22.4, 3.2, 12.4],
+    [13.6, 3.6, -11.2],
   ].map(([x, y, z]) => {
     const l = new THREE.PointLight("#ffab57", 0, 13, 1.6);
     l.position.set(x, y, z);
@@ -145,7 +145,7 @@ export function createScene(
         "varying float a;varying vec3 n,v;uniform float k;void main(){float side=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(1.,.8,.5,pow(max(a,0.),1.5)*pow(side,2.6)*.3*k);}",
     }),
   );
-  lighthouse.position.set(8.2, 5.35, 20.4);
+  lighthouse.position.set(ISLES.contact[0], 5.35, ISLES.contact[1]);
   S.add(lighthouse);
   function applyLight() {
     const n = night;
@@ -188,8 +188,10 @@ export function createScene(
     // The still picture in globals.css (.town__still) is sized by this same rule, so the two line up exactly.
     const high = canvas.clientHeight;
     const low = name === "town" ? high / Math.max(high / 1.3, Math.min(high, 2 * high - 800)) : 1;
-    const k = phone ? (wide ? 1.95 : 2.1) : Math.max(1.62 / aspect, low);
-    return { x: v.t[0], y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.195 : 0.27 };
+    const k = phone ? (name === "town" ? 2.2 : wide ? 1.95 : 2.1) : Math.max(1.62 / aspect, low);
+    // A tall screen has the islands in its middle, not beside the text.
+    const aside = phone && name === "town" ? 2 : 0;
+    return { x: v.t[0] + aside, y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.245 : 0.27 };
   }
   function wanted(): Cam {
     const a = framed(goal.from);

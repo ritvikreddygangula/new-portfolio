@@ -38,7 +38,7 @@ const GAMES: Record<string, { ask: string; moves: Move[]; note?: string }> = {
 // Remembered between the walk and the project page, like the picture itself.
 const chosen: Record<string, string> = {};
 
-/** The controls for a building. The picture acts it out; the line below says what happened. */
+/** The controls for a room. The picture acts it out; the line below says what happened. */
 export function Play({ slug }: { slug: string }) {
   const said = useTown((s) => s.said[slug]);
   const game = GAMES[slug];

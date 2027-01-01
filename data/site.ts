@@ -123,9 +123,9 @@ export const experiences: Experience[] = [
 export type Project = {
   slug: string;
   title: string;
-  // The building that stands for it in the town, and what happens there.
+  // Its room in the warehouse, and what happens there.
   place: string;
-  // A shorter name for the sign over the building.
+  // A shorter name for the sign over the room.
   pin?: string;
   scene: string;
   // One plain sentence. If it needs a second one, it is not finished.
@@ -147,7 +147,7 @@ export const projects: Project[] = [
   {
     slug: "veto",
     title: "Veto",
-    place: "The gatehouse",
+    place: "The gate",
     scene: "Every cart stops at the gate. Some go through, some wait for a person, some are turned back.",
     line: "A firewall for AI agents. It checks every tool call before it runs.",
     proof: { value: "4.4 ms", label: "or less for 99% of checks, on one laptop" },
@@ -193,7 +193,7 @@ export const projects: Project[] = [
   {
     slug: "tagalong",
     title: "TagAlong",
-    place: "The schoolroom",
+    place: "The classroom",
     scene: "Pick a term on the board. The student hears it.",
     line: "A teacher points and says “this”. A student who can’t see the board hears what it was.",
     proof: { value: "12 → 2 s", label: "to read new writing on the board" },
@@ -324,7 +324,7 @@ export const projects: Project[] = [
 ];
 
 export const featured = ["veto", "stencil", "forge"];
-// Buildings that answer when you ask them to do something.
+// Rooms that answer when you ask them to do something.
 export const playable = [...featured, "tagalong"];
 
 export const skillCategories = [
