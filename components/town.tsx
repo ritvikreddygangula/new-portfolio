@@ -6,10 +6,11 @@ import { experiences, incomingExperience, projects } from "@/data/site";
 import { goTo, town, useTown } from "@/lib/town/store";
 import type { TownScene } from "@/lib/town/scene";
 
-const SECTIONS: Record<string, string> = { harbour: "experience", about: "about", contact: "contact" };
+const SECTIONS: Record<string, string> = { projects: "work", harbour: "experience", about: "about", contact: "contact" };
 const PINS = [
+  { name: "projects", title: "Projects", note: "The warehouse", href: "/#work" },
   ...projects.map((p) => ({ name: p.slug, title: p.pin ?? p.title, note: p.place, href: `/work/${p.slug}` })),
-  { name: "harbour", title: "Experience", note: "The harbour", href: "/#experience" },
+  { name: "harbour", title: "Experience", note: "The dock", href: "/#experience" },
   { name: "about", title: "About me", note: "The house", href: "/#about" },
   ...[...experiences, incomingExperience].map((e, i) => ({
     name: `boat${i}`,
@@ -19,7 +20,7 @@ const PINS = [
   })),
   { name: "contact", title: "Say hello", note: "The lighthouse", href: "/#contact" },
 ];
-const MAIN = new Set(["veto", "stencil", "forge", "harbour", "about", "contact"]);
+const MAIN = new Set(["projects", "harbour", "about", "contact"]);
 const TERMS = ["top", "bottom", "two"];
 const PRINTS = ["leaf", "fish", "boat"];
 
@@ -176,7 +177,7 @@ export function Town() {
     };
   }, [slug, live]);
 
-  // ---- coming back out of a building returns the visitor to where they went in
+  // ---- coming back out of a room returns the visitor to where they went in
   useEffect(() => {
     if (slug || !town.get().returning) return;
     town.returned();
@@ -281,7 +282,7 @@ export function Town() {
         ))}
         <canvas ref={canvas} aria-hidden="true" />
       </div>
-      <nav className="pins" aria-label="Places in the town" data-wide={wide || undefined} data-at={slug ?? view} data-live={live}>
+      <nav className="pins" aria-label="Places on the islands" data-wide={wide || undefined} data-at={slug ?? view} data-live={live}>
         {PINS.map((p, i) => (
           <a
             key={p.name}

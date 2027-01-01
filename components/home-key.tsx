@@ -34,7 +34,7 @@ export function Home() {
       >
         <path d="M19 12H5m6-6-6 6 6 6" />
       </svg>
-      Back to the town
+      Back to the islands
     </Link>
   );
 }

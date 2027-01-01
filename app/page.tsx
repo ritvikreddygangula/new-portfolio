@@ -14,7 +14,7 @@ import { about, contact, experiences, featured, hero, incomingExperience, projec
 const stars = featured.map((slug) => projects.find((p) => p.slug === slug)!);
 const others = projects.filter((p) => !featured.includes(p.slug));
 const stops = [
-  { view: "town", id: "town", name: "The town" },
+  { view: "town", id: "town", name: "The islands" },
   ...stars.map((p, i) => ({ view: p.slug, id: i ? p.slug : "work", name: p.title })),
   { view: "rooftops", id: "more", name: "More projects" },
   { view: "harbour", id: "experience", name: "Experience" },
@@ -41,7 +41,7 @@ export default function Home() {
               Resume
             </a>
           </div>
-          <p className="hello__key">Each building is a project. Each boat is a job.</p>
+          <p className="hello__key">One warehouse holds every project. Each boat is a job.</p>
           <MapLink className="hello__all">See all nine projects</MapLink>
         </div>
       </section>
@@ -70,7 +70,7 @@ export default function Home() {
 
       <section id="more" tabIndex={-1} className="stop" data-view="rooftops" aria-labelledby="t-more">
         <div className="card card--wide">
-          <h2 id="t-more">Six more doors</h2>
+          <h2 id="t-more">Six more rooms</h2>
           <ul className="doors">
             {others.map((p) => (
               <li key={p.slug}>
@@ -90,7 +90,7 @@ export default function Home() {
 
       <section id="experience" tabIndex={-1} className="stop" data-view="harbour" aria-labelledby="t-exp">
         <div className="card">
-          <p className="card__place">The harbour</p>
+          <p className="card__place">The dock</p>
           <h2 id="t-exp">Where I’ve worked</h2>
           <ol className="jobs">
             <li className="job" data-boat="3">

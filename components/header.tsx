@@ -59,7 +59,7 @@ function ThemeButton() {
       type="button"
       className="orb"
       onClick={turn}
-      aria-label={light ? "Turn the town to night" : "Turn the town to day"}
+      aria-label={light ? "Turn day to night" : "Turn night to day"}
       title={light ? "Night" : "Day"}
     >
       <svg

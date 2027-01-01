@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Lost at sea", description: "There is nothing at this address. The town is one step back." };
+export const metadata: Metadata = { title: "Lost at sea", description: "There is nothing at this address. The islands are one step back." };
 
 export default function NotFound() {
   return (
