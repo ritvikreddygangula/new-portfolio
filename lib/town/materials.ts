@@ -1,4 +1,10 @@
 import * as THREE from "three";
+import { ISLES } from "./plan";
+
+// How far a point is from the nearest island, in the same shapes the ground is built from.
+const SHORE = Object.values(ISLES)
+  .map(([x, z, a, b, r]) => `d=min(d,box(p,vec2(${[x, z]}),vec2(${[a - r, b - r].map((n) => n.toFixed(2))}))-${r.toFixed(2)});`)
+  .join("");
 
 const NOISE = `
 float th(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
@@ -40,11 +46,7 @@ export function waterMaterial(mirror: THREE.Texture, paper: THREE.Color) {
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float box(vec2 p,vec2 c,vec2 b){vec2 d=abs(p-c)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
-      float shore(vec2 p){
-        float d=min(box(p,vec2(-2.2,-.5),vec2(11.8,13.5)),box(p,vec2(-.5,-2.2),vec2(13.5,11.8)));
-        d=min(d,length(p-vec2(9.6))-6.);
-        d=min(d,box(p,vec2(-11.2,14.6),vec2(2.7,2.2))-.4);d=min(d,box(p,vec2(14.6,-11.2),vec2(2.2,2.7))-.4);
-        return min(d,length(p-vec2(8.2,20.4))-2.15);}
+      float shore(vec2 p){float d=1e3;${SHORE}return d;}
       void main(){
         vec2 p=vAt.xz;
         float a=n(p*vec2(.9,1.6)+uTime*.25),b=n(p*vec2(2.3,3.4)-uTime*.35),r=(a-.5)*.7+(b-.5)*.4;
@@ -55,7 +57,7 @@ export function waterMaterial(mirror: THREE.Texture, paper: THREE.Color) {
         c+=glint*mix(vec3(.13,.11,.07),vec3(.05,.07,.1),uNight);
         float foam=smoothstep(.16,.02,abs(fract(d*.62-uTime*.11+r*.5)-.5))*smoothstep(1.9,.1,d)*(.55+.6*a);
         c=mix(c,vec3(1.,.98,.93)*mix(1.,.5,uNight),clamp(foam*.5+smoothstep(.16,0.,d+r*.12)*.5,0.,1.));
-        float far=smoothstep(8.,33.,length(max(abs(p-vec2(3.))-vec2(13.),0.)));
+        float far=smoothstep(8.,33.,length(max(abs(p-vec2(6.,1.))-vec2(15.,17.),0.)));
         gl_FragColor=vec4(mix(c,uPaper,far),1.);
         #include <colorspace_fragment>
       }`,

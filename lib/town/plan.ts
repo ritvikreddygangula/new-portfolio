@@ -1,15 +1,42 @@
 import * as THREE from "three";
 
-// The town's ground plan. x runs right, z runs toward the viewer, y is up.
+// The ground plan: four islands in open water. x runs right, z runs toward the viewer, y is up.
 
-/** Height of each terrace, and how far it reaches along x and z. */
-export const H = [0.9, 2.5, 4.4, 6.5, 8.8];
-export const E = [
-  [13, 13],
-  [8.6, 8.2],
-  [4.2, 3.8],
-  [-0.2, -0.6],
-  [-4.7, -5],
+/** How high the islands stand above the water. */
+export const LAND = 0.9;
+
+/** The islands: middle, half width, half depth and how round the corners are. The sea reads these too, for its shallows. */
+export const ISLES = {
+  projects: [0, 1, 12.4, 7.6, 3.4],
+  dock: [20, 12, 3.2, 6, 1.6],
+  about: [13, -15, 5, 4.6, 4],
+  contact: [-5.5, 18.5, 2.15, 2.15, 2.15],
+} as const;
+
+/** The warehouse: three rooms across, three floors up. */
+export const HOUSE = { wide: 18.9, room: 6.3, front: 3.1, back: -3.5, floors: [0.95, 5.5, 9.15], top: 12.5 };
+
+type Room = { at: [number, number, number]; size: number; turn?: number };
+const [LOW, MID, HIGH] = HOUSE.floors;
+
+/** Where each project's room stands, and how big. Inside, everything is measured from the room's own middle. */
+export const ROOMS: Record<string, Room> = {
+  veto: { at: [-6.3, LOW, 1.9], size: 1.08 },
+  stencil: { at: [0, LOW, -0.5], size: 1.3 },
+  forge: { at: [6.3, LOW, 0.3], size: 0.74, turn: -Math.PI / 2 },
+  tagalong: { at: [-6.3, MID, -0.7], size: 1.4 },
+  deltaledger: { at: [0, MID, 0.6], size: 1.35 },
+  "meeting-intelligence": { at: [6.3, MID, 0.2], size: 1.5 },
+  chatify: { at: [-6.3, HIGH, 0.4], size: 0.66, turn: -Math.PI / 2 },
+  "deep-research": { at: [0, HIGH, -0.5], size: 0.95 },
+  "stock-forecasting": { at: [6.3, HIGH, 0.6], size: 1.05 },
+};
+
+/** Where each boat is tied up: x, z and heading. */
+export const BERTHS = [
+  [25.7, 16, 1.75],
+  [25.6, 11.8, 1.5],
+  [25.7, 7.6, 1.68],
 ];
 
 /** The line that carries Chatify's messages from tower to tower. */
@@ -17,95 +44,80 @@ export function wire() {
   const pts: THREE.Vector3[] = [];
   for (let i = 0; i <= 24; i++) {
     const t = i / 24;
-    pts.push(new THREE.Vector3(6.4, H[1] + 3.95 - Math.sin(Math.PI * t) * 0.55, -7.4 + t * 4.1));
+    pts.push(new THREE.Vector3(0, 3.95 - Math.sin(Math.PI * t) * 0.55, -2.05 + t * 4.1));
   }
   return new THREE.CatmullRomCurve3(pts);
 }
 
 export type View = { t: [number, number, number]; d: number; az: number; el: number };
 
+const room = (name: string, d: number, az: number, el: number, up = 1.7): View => {
+  const [x, y] = ROOMS[name].at;
+  return { t: [x, y + up, 1.5], d, az, el };
+};
+
 /** Where the camera stands for each place. Angles in degrees; d is distance. */
 export const VIEWS: Record<string, View> = {
-  town: { t: [0.4, 3.6, 0.4], d: 110, az: 45, el: 30 },
-  veto: { t: [1.2, 2, 10.2], d: 25, az: 14, el: 17 },
-  stencil: { t: [5.35, 2.35, 10.9], d: 20.5, az: -8, el: 14 },
-  tagalong: { t: [-7.6, 2, 9.9], d: 25, az: 22, el: 31 },
-  forge: { t: [10.8, 3.2, 0], d: 33, az: 66, el: 19 },
-  deltaledger: { t: [-3.4, 5.6, 1], d: 24, az: 24, el: 34 },
-  "deep-research": { t: [-7.6, 10.2, -7.6], d: 31, az: 40, el: 24 },
-  "meeting-intelligence": { t: [1.8, 5.6, -4.6], d: 20, az: 28, el: 21 },
-  chatify: { t: [6.6, 6, -5.4], d: 25, az: 82, el: 17 },
-  "stock-forecasting": { t: [10.3, 1.6, 10.3], d: 25, az: 45, el: 26 },
-  rooftops: { t: [0.5, 5, -1], d: 74, az: 52, el: 34 },
-  harbour: { t: [16, 1.2, 1.6], d: 43, az: 66, el: 17 },
-  about: { t: [-2.1, 8.2, -2.2], d: 18.5, az: 39, el: 27 },
-  contact: { t: [8.2, 3, 20.4], d: 33, az: 30, el: 12 },
+  town: { t: [3, 4.2, 2], d: 124, az: 20, el: 23 },
+  veto: room("veto", 27, 12, 9, 1.9),
+  stencil: room("stencil", 26, 10, 9, 1.9),
+  forge: room("forge", 27, 14, 10, 2),
+  tagalong: room("tagalong", 23, 9, 9, 1.5),
+  deltaledger: room("deltaledger", 23, 10, 12, 1.5),
+  "meeting-intelligence": room("meeting-intelligence", 23, 12, 14, 1.4),
+  chatify: room("chatify", 25, 10, 8, 1.7),
+  "deep-research": room("deep-research", 30, 14, 15, 1.9),
+  "stock-forecasting": room("stock-forecasting", 23, 12, 12, 1.5),
+  rooftops: { t: [0, 7.2, 0], d: 62, az: 20, el: 14 },
+  harbour: { t: [24, 1.4, 13], d: 46, az: 46, el: 17 },
+  about: { t: [13.4, 2.6, -14.5], d: 24, az: 34, el: 20 },
+  contact: { t: [-5.5, 3, 18.5], d: 33, az: 54, el: 12 },
 };
 
 /** What a pointer can pick up in the picture: centre and size of a box around each place. */
 export const PICK: Record<string, [number[], number[]]> = {
-  veto: [
-    [1.2, 2.9, 11.1],
-    [4.8, 4.2, 1.6],
-  ],
-  stencil: [
-    [5.45, 2.7, 10.4],
-    [3.8, 3.7, 3],
-  ],
-  tagalong: [
-    [-7.6, 2.8, 9.9],
-    [4.6, 4, 3.4],
-  ],
-  forge: [
-    [10.6, 3.6, 0],
-    [2.8, 5.8, 7.8],
-  ],
-  deltaledger: [
-    [-3.4, 6.1, 1.3],
-    [4.6, 3.6, 3.2],
-  ],
-  "deep-research": [
-    [-7.6, 11, -7.8],
-    [5.4, 4.6, 5.4],
-  ],
-  "meeting-intelligence": [
-    [1.8, 6, -4.6],
-    [3.4, 3.4, 3.4],
-  ],
-  chatify: [
-    [6.4, 5, -5.4],
-    [1.7, 6.6, 7],
-  ],
-  "stock-forecasting": [
-    [10.2, 1.9, 10.3],
-    [4.2, 2, 4.2],
+  ...Object.fromEntries(
+    Object.entries(ROOMS).map(([name, { at }]) => {
+      const tall = at[1] === LOW ? 4.3 : 3.4;
+      return [
+        name,
+        [
+          [at[0], at[1] + tall / 2, HOUSE.front],
+          [5.9, tall, 1],
+        ],
+      ];
+    }),
+  ),
+  projects: [
+    [0, 8, -0.3],
+    [19, 14, 6],
   ],
   harbour: [
-    [16.2, 2, 1.6],
-    [3, 4, 13],
+    [20, 2.4, 12],
+    [6, 5, 12],
   ],
   boat0: [
-    [15.7, 2.1, 5.6],
+    [25.7, 2.1, 16],
     [1.7, 3.8, 2.1],
   ],
   boat1: [
-    [15.6, 2.1, 1.2],
+    [25.6, 2.1, 11.8],
     [1.7, 3.8, 2.1],
   ],
   boat2: [
-    [15.7, 2.1, -3.2],
+    [25.7, 2.1, 7.6],
     [1.7, 3.8, 2.1],
   ],
   boat3: [
-    [24.5, 2.1, 10.5],
-    [1.9, 3.8, 2],
+    [12, 2.1, 21],
+    [2, 3.8, 1.9],
   ],
   about: [
-    [-2.5, 8.6, -2.7],
-    [2.9, 4.4, 2.8],
+    [13, 3.2, -15],
+    [3.4, 4.8, 3.2],
   ],
   contact: [
-    [8.2, 3, 20.4],
+    [-5.5, 3, 18.5],
     [3.6, 6.8, 3.6],
   ],
 };
