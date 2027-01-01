@@ -170,7 +170,7 @@ export const projects: Project[] = [
   {
     slug: "stencil",
     title: "Stencil",
-    place: "The print room",
+    place: "The print shop",
     scene: "A stencil is cut once. After that the roller prints it alone.",
     line: "Turns a task on a website into a small program. An AI agent builds it once, and then it runs without AI.",
     proof: { value: "2.0 s", label: "for a saved tool to answer, with 0 tokens" },

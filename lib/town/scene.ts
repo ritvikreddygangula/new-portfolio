@@ -191,7 +191,7 @@ export function createScene(
     const k = phone ? (name === "town" ? 2.2 : wide ? 1.95 : 2.1) : Math.max(1.62 / aspect, low);
     // A tall screen has the islands in its middle, not beside the text.
     const aside = phone && name === "town" ? 2 : 0;
-    return { x: v.t[0] + aside, y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.195 : 0.27 };
+    return { x: v.t[0] + aside, y: v.t[1], z: v.t[2], d: v.d * k, az: v.az, el: v.el, up: name === "town" ? -0.245 : 0.27 };
   }
   function wanted(): Cam {
     const a = framed(goal.from);
