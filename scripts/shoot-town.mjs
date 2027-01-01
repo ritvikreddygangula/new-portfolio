@@ -49,7 +49,7 @@ await Promise.all(
       await page.screenshot({ path: png });
       execFileSync("cwebp", ["-quiet", "-q", width > 1000 ? "74" : "66", "-m", "6", png, "-o", `public/town/${name}.webp`]);
       // The map and the tiles show a closer crop.
-      if (width > 900)
+      if (width > 900 && !name.endsWith("/rooftops"))
         execFileSync("cwebp", [
           "-quiet",
           "-q",
