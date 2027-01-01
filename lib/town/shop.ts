@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { H } from "./plan";
 
 // Stencil's print shop: a stencil is cut once by a person, and after that the roller prints it alone.
 
@@ -15,7 +14,6 @@ type Tools = {
   reduced: boolean;
 };
 
-export const SHOP = [5.45, H[0], 9.6] as const;
 /** The sloped printing table, measured from the middle of the shop. */
 export const DESK = { x: 0.72, y: 1.12, z: 1.75, tilt: -0.5 };
 export const EASEL = { x: -0.72, y: 1.12, z: 1.75, tilt: -0.22 };
@@ -119,7 +117,6 @@ const trace = (c: CanvasRenderingContext2D, pts: Point[], upto = 1) => {
 };
 
 export function makeShop({ add, model, tween, stop, say, stale, reduced }: Tools) {
-  const [X, Y, Z] = SHOP;
   const sheet = () => {
     const c = document.createElement("canvas");
     c.width = W;
@@ -186,7 +183,7 @@ export function makeShop({ add, model, tween, stop, say, stale, reduced }: Tools
   };
   const pose = (at: typeof DESK, off: number) => {
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(at.tilt, 0, 0));
-    return { p: new THREE.Vector3(0, 0, off).applyQuaternion(q).add(new THREE.Vector3(X + at.x, Y + at.y, Z + at.z)), q };
+    return { p: new THREE.Vector3(0, 0, off).applyQuaternion(q).add(new THREE.Vector3(at.x, at.y, at.z)), q };
   };
   const onEasel = pose(EASEL, 0.05);
   const onDesk = pose(DESK, 0.055);
@@ -206,7 +203,7 @@ export function makeShop({ add, model, tween, stop, say, stale, reduced }: Tools
   spark.visible = false;
 
   // ---- the table: blank paper, and a roller that needs nobody
-  const desk = add(new THREE.Group(), X + DESK.x, Y + DESK.y, Z + DESK.z);
+  const desk = add(new THREE.Group(), DESK.x, DESK.y, DESK.z);
   desk.rotation.x = DESK.tilt;
   const wet = sheet();
   const paper = new THREE.Mesh(face(), new THREE.MeshStandardMaterial({ map: wet.map, roughness: 0.9 }));
@@ -234,7 +231,7 @@ export function makeShop({ add, model, tween, stop, say, stale, reduced }: Tools
     }),
   ) as Record<Print, THREE.MeshStandardMaterial>;
   const small = 0.66;
-  const spot = (i: number) => new THREE.Vector3(X + 1.2 - i * 0.8, Y + 2.47, Z + 1.12);
+  const spot = (i: number) => new THREE.Vector3(1.2 - i * 0.8, 2.47, 1.12);
   const hung = [0, 1, 2, 3, 4].map((i) => {
     const m = add(new THREE.Mesh(face(), looks.leaf), 0, 0, 0);
     m.castShadow = true;
@@ -272,11 +269,11 @@ export function makeShop({ add, model, tween, stop, say, stale, reduced }: Tools
 
   // ---- the person who cuts. They are only there when something new has to be cut.
   const cutter = model((k) => k.person(0, 0, 0, "#3f8a86", 3.1));
-  add(cutter, X + EASEL.x - 0.86, Y + 0.02, Z + 1.9);
+  add(cutter, EASEL.x - 0.86, 0.02, 1.9);
   cutter.castShadow = true;
   const work = (k: number) => {
-    cutter.position.z = Z + 0.5 + k * 1.4;
-    cutter.position.x = X + EASEL.x + 0.1 - k * 0.96;
+    cutter.position.z = 0.5 + k * 1.4;
+    cutter.position.x = EASEL.x + 0.1 - k * 0.96;
     cutter.scale.setScalar(Math.max(0.0001, Math.min(1, k * 4)));
     stale();
   };
